@@ -223,6 +223,8 @@
     cuerpo().onclick=function(e){var b=e.target.closest("[data-modo]");if(b){if(b.dataset.modo==="olvido")olvido();else formulario(b.dataset.modo);}};
     $("cu-form").addEventListener("submit",function(e){
       e.preventDefault();var f=e.target,msg=$("cu-msg"),email=f.email.value.trim(),pass=f.pass.value;
+      // Con la demo puesta no se entra: sus datos de ejemplo se mezclarían con los de la cuenta.
+      if(window.PULSO_DEMO&&PULSO_DEMO.activa()){f.pass.value="";PULSO_DEMO.salir();msg.textContent="He quitado la demo para no mezclarla con tu cuenta. Recargando… vuelve a entrar.";setTimeout(function(){location.hash="#inicio";location.reload();},1200);return;}
       msg.textContent=crear?"Creando la cuenta…":"Entrando…";
       var p=crear?sb.auth.signUp({email:email,password:pass,options:{data:{nombre:f.nombre.value.trim()},emailRedirectTo:location.origin+location.pathname}})
                  :sb.auth.signInWithPassword({email:email,password:pass});

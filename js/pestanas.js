@@ -2,7 +2,7 @@
 // En el ordenador van arriba; en el móvil, abajo las principales y el resto en «Más».
 (function(){
   "use strict";
-  var VISTAS=["inicio","buscar","compras","bot","simulador","cartera","plan","glosario"];
+  var VISTAS=["presentacion","inicio","buscar","compras","bot","simulador","cartera","plan","glosario"];
   // Secciones que van dentro de otra pestaña del menú.
   var GRUPO={"cartera":"simulador","plan":"simulador","mercado":"buscar"};
   var ABAJO=["inicio","buscar","compras","bot"];

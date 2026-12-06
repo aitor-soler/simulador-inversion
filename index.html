@@ -56,12 +56,80 @@
 
 <div class="wrap">
 
+<div class="demo-banda" id="demo-banda" hidden><span><b>Modo demo:</b> estás viendo una cartera de ejemplo (operaciones inventadas, precios reales). Toca lo que quieras: se queda solo en tu navegador.</span><span class="demo-acc"><a href="#presentacion">Presentación</a><button type="button" class="mini" id="demo-salir">Salir de la demo</button></span></div>
+
+<div class="view" id="v-presentacion" hidden>
+  <section class="pt-hero">
+    <div class="pt-hero-txt">
+      <span class="pt-etiqueta">Proyecto personal · DAW</span>
+      <h1>Simula, sigue tu cartera y mira a <span class="pt-acento">dos bots</span> competir en bolsa.</h1>
+      <p class="pt-lead">Pulso es una web para aprender a invertir sin miedo: simula antes de poner dinero, apunta lo que compras y compáralo con el S&amp;P 500, y observa cómo dos bots (uno de reglas y otro con inteligencia artificial) invierten solos con dinero de mentira entre 1.500 empresas.</p>
+      <div class="pt-cta">
+        <button type="button" class="btn" id="pt-demo">Probar la demo</button>
+        <a class="btn sec" href="#bot">Ver los bots en directo</a>
+      </div>
+      <p class="small muted" id="pt-demo-msg"></p>
+    </div>
+    <div class="pt-vivo panel" aria-live="polite">
+      <div class="pt-vivo-cab"><span class="pt-punto"></span><b>Ahora mismo</b><span class="small muted" id="pt-desde"></span></div>
+      <div class="pt-marcador" id="pt-marcador"><div class="esq" aria-hidden="true"><i style="width:70%;height:28px"></i><i style="width:90%"></i><i style="width:60%"></i></div></div>
+      <div id="pt-graf" class="pt-graf"></div>
+      <p class="small muted">Dinero de mentira, precios reales. Se actualiza solo cada 15 minutos con la bolsa de EE. UU. abierta.</p>
+    </div>
+  </section>
+
+  <section class="pt-cifras">
+    <div><b>~1.500</b><span>empresas de EE. UU. vigiladas</span></div>
+    <div><b>575.000</b><span>ejemplos para entrenar la IA</span></div>
+    <div><b>10 años</b><span>de prueba (backtest) sin trampas</span></div>
+    <div><b>15 min</b><span>entre cada vuelta de los bots</span></div>
+  </section>
+
+  <section class="pt-bloque">
+    <h2>Qué puedes hacer</h2>
+    <div class="pt-tarjetas">
+      <a class="pt-tarjeta" href="#simulador"><span class="pt-ico">📈</span><b>Simular antes de invertir</b><span>Cuánto podría valer lo que pongas en una empresa o un fondo indexado: si va mal, si va como la bolsa o si repite su historia. Con 10.000 futuros posibles.</span></a>
+      <a class="pt-tarjeta" href="#compras"><span class="pt-ico">💼</span><b>Seguir tu cartera real</b><span>Apuntas tus compras (en euros o dólares) y ves cuánto ganas de verdad, con comisiones y el cambio de cada día. Y si te habría ido mejor con el S&amp;P 500.</span></a>
+      <a class="pt-tarjeta" href="#plan"><span class="pt-ico">🗓️</span><b>Plan mensual con ETF</b><span>Eliges tu reparto (por ejemplo, 70 % MSCI World) y cada mes te dice cuánto comprar de cada cosa para mantenerlo.</span></a>
+      <a class="pt-tarjeta" href="#buscar"><span class="pt-ico">🔎</span><b>Analizar cualquier empresa</b><span>Precio, cifras clave, opinión de los analistas, resultados y noticias. Y qué opina el bot de ella.</span></a>
+      <a class="pt-tarjeta" href="#bot"><span class="pt-ico">🤖</span><b>Dos bots que compiten</b><span>Uno aprende reglas que le han funcionado; el otro usa un modelo de IA. Cada operación se explica: por qué compró y cuándo venderá.</span></a>
+      <a class="pt-tarjeta" href="#glosario"><span class="pt-ico">📖</span><b>Sin jerga</b><span>Cada palabra técnica tiene su explicación al pasar el ratón por encima, y hay un glosario completo.</span></a>
+    </div>
+  </section>
+
+  <section class="pt-bloque">
+    <h2>Cómo está hecho</h2>
+    <p class="muted pt-sub">Sin servidor propio y gratis de mantener: la web es estática y el trabajo pesado lo hacen los bots en GitHub.</p>
+    <div class="pt-arq" aria-label="Esquema de cómo funciona">
+      <div class="pt-caja"><b>Tu navegador</b><span>HTML, CSS y JavaScript a mano, sin frameworks. Gráficas en SVG.</span></div>
+      <div class="pt-flecha" aria-hidden="true">⇄</div>
+      <div class="pt-caja"><b>GitHub Pages</b><span>Sirve la web y los datos que dejan los bots (JSON).</span></div>
+      <div class="pt-flecha" aria-hidden="true">⇠</div>
+      <div class="pt-caja pt-fuerte"><b>GitHub Actions</b><span>Cada 15 min con la bolsa abierta (cron-job.org lo despierta).</span></div>
+      <div class="pt-caja"><b>Supabase</b><span>Cuentas y base de datos Postgres con seguridad por filas (RLS): cada uno solo ve lo suyo.</span></div>
+      <div class="pt-flecha" aria-hidden="true">⇵</div>
+      <div class="pt-caja"><b>APIs de bolsa</b><span>Yahoo Finance y Finnhub para precios, resultados y noticias. BCE para el cambio euro/dólar.</span></div>
+      <div class="pt-flecha" aria-hidden="true">⇢</div>
+      <div class="pt-caja pt-fuerte"><b>Bots en Python</b><span>NumPy para las reglas y scikit-learn (gradient boosting) para la IA. Backtest de 10 años.</span></div>
+    </div>
+    <ul class="pt-tec">
+      <li>JavaScript</li><li>HTML y CSS</li><li>Python</li><li>NumPy</li><li>scikit-learn</li><li>PostgreSQL</li><li>Supabase</li><li>GitHub Actions</li><li>GitHub Pages</li><li>APIs REST</li>
+    </ul>
+  </section>
+
+  <section class="pt-bloque pt-final">
+    <div><h2>¿Le echas un vistazo?</h2><p class="muted">La demo abre la web con una cartera inventada para que puedas tocarlo todo. Tus pruebas se quedan en tu navegador.</p></div>
+    <div class="pt-cta"><button type="button" class="btn" id="pt-demo2">Probar la demo</button><a class="btn sec" href="https://github.com/aitor-soler/simulador-inversion" rel="noopener">Código en GitHub</a></div>
+  </section>
+  <p class="small muted pt-autor">Hecho por Aitor Soler, estudiante de 2.º de Desarrollo de Aplicaciones Web (DAW).</p>
+</div>
+
 <div class="view" id="v-inicio" hidden>
   <section class="hola">
     <div><p class="small muted" id="in-fecha"></p><h1 id="in-hola">Hola</h1></div>
     <p class="small muted" id="in-msg" aria-live="polite"></p>
   </section>
-  <div id="in-sin-clave" class="panel warn-panel" hidden>
+  <div id="in-sin-clave" class="panel warn-panel solo-real" hidden>
     <p class="small"><b>Para ver precios del día</b> hace falta tu clave gratuita de Finnhub en este navegador (la misma que usa el bot).</p>
     <div class="acciones"><input type="text" id="in-clave" class="clave" spellcheck="false" autocomplete="off" placeholder="Pega aquí tu clave de Finnhub" aria-label="Clave de Finnhub"><button type="button" class="btn sec" id="in-clave-ok">Guardar clave</button></div>
   </div>
@@ -513,6 +581,7 @@
 <footer>
   <p class="stamp" id="sello-datos">Datos de las empresas de Yahoo Finance, actualizados cada día de bolsa</p>
   <p><strong>Esto no es asesoramiento financiero.</strong> Rentabilidades pasadas no garantizan las futuras. Una sola acción puede perder la mayor parte de su valor.</p>
+  <p><a href="#presentacion">Qué es Pulso y cómo está hecho</a></p>
   <p>Fuentes: rentabilidades, peor caída y opinión de los analistas de <a href="https://finance.yahoo.com/">Yahoo Finance</a>, actualizados solos cada día de bolsa (con dividendos); gráficos en directo de <a href="https://www.tradingview.com/">TradingView</a>; salida a bolsa de Anthropic: <a href="https://www.cnn.com/2026/11/19/business/live-news/anthropic-ipo">CNN</a>, <a href="https://www.cnbc.com/2026/11/18/anthropic-ipo-ai-offering-price.html">CNBC</a>. Los escenarios futuros son supuestos educativos, no predicciones.</p>
 </footer>
 </div>
@@ -536,6 +605,8 @@
 <script src="js/indice.js"></script>
 <script src="js/inicio.js"></script>
 <script src="js/glosario.js"></script>
+<script src="js/demo-datos.js"></script>
+<script src="js/portada.js"></script>
 <script src="js/pestanas.js"></script>
 </body>
 </html>
