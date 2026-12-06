@@ -23,6 +23,9 @@
     ["dividendo","Dividendo",["dividendos?"],"Parte de los beneficios que una empresa reparte en dinero a sus accionistas, normalmente cada 3 o 6 meses."],
     ["dosmeses","Regla de los dos meses",["regla de los dos meses"],"Si vendes con pérdidas y has comprado la misma acción en los dos meses de antes o de después, Hacienda no te deja restar esa pérdida todavía."],
     ["etf","ETF / fondo indexado",["ETFs?","fondos? indexados?","fondo"],"Un fondo que compra de golpe muchas empresas (por ejemplo, las 500 del S&P 500) y cotiza como una acción. Es la forma más sencilla de diversificar."],
+    ["ter","TER (comisión anual del fondo)",["TER"],"Lo que cobra un fondo o ETF cada año por gestionarlo, en % de lo que tienes. Un 0,20 % son 2 € al año por cada 1.000 €. No lo pagas aparte: se descuenta poco a poco del precio."],
+    ["isin","ISIN",["ISIN"],"El «DNI» de un fondo o acción: un código único de 12 letras y números (por ejemplo IE00B4L5Y983). Sirve para encontrar exactamente el mismo producto en cualquier bróker."],
+    ["acumulacion","ETF de acumulación",["acumulación","\\(Acc\\)"],"Un ETF que no te paga los dividendos: los vuelve a invertir dentro del fondo. Así crece más y no pagas impuestos por ellos hasta que vendes."],
     ["fifo","FIFO",["FIFO"],"«Lo primero que entra es lo primero que sale». Al vender, Hacienda cuenta que vendes primero las acciones que compraste antes."],
     ["ganancia","Ganancia patrimonial",["ganancia patrimonial","ganancias patrimoniales","plusvalía","plusvalías"],"Lo que ganas al vender por encima de lo que te costó. Se declara en la renta y paga entre un 19 % y un 30 %."],
     ["indice","Índice",["índices?"],"Una lista de empresas que sirve para medir cómo va la bolsa. El S&P 500 es el índice de las 500 mayores empresas de EE. UU."],
@@ -51,7 +54,7 @@
   // Todas las formas, las más largas primero, y a qué palabra corresponde cada una.
   var formas=[];G.forEach(function(g){g[2].forEach(function(f){formas.push({f:f,k:g[0]});});});
   formas.sort(function(a,b){return b.f.length-a.f.length;});
-  var sensible={PER:1,ROE:1,RSI:1,FIFO:1,ETF:1,"ETFs?":1,ADR:1,"ADRs?":1,EPS:1,BPA:1,OPV:1,IPO:1,SPY:1};
+  var sensible={TER:1,ISIN:1,PER:1,ROE:1,RSI:1,FIFO:1,ETF:1,"ETFs?":1,ADR:1,"ADRs?":1,EPS:1,BPA:1,OPV:1,IPO:1,SPY:1};
   // Una expresión por forma; las siglas solo en mayúsculas.
   var REGS=formas.map(function(x){
     var p=re(x.f);

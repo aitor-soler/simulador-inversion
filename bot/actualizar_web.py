@@ -73,6 +73,11 @@ def leer_js(ruta, var):
     return json.loads(t)
 
 
+def ysym(d):
+    """Símbolo en Yahoo: el campo "y" si lo tiene (ETF europeos, p. ej. EUNL.DE) o el de "sym" sin la bolsa."""
+    return d.get("y") or d["sym"].split(":")[1]
+
+
 def calcular(serie, previo):
     """Rentabilidades de la web a partir de los cierres ajustados (incluyen dividendos)."""
     if len(serie) < 30:
@@ -188,7 +193,7 @@ def main():
     diarios = {}
     desde = (datetime.now(NY) - timedelta(days=731)).strftime("%Y-%m-%d")
     for d in empresas:
-        sym = d["sym"].split(":")[1]
+        sym = ysym(d)
         try:
             n = calcular(y.serie(sym), d)
             nuevas.append(n or d)
@@ -200,8 +205,8 @@ def main():
     previas = {e["id"]: e for e in mercado["empresas"]}
     ops = []
     for d in nuevas:
-        sym = d["sym"].split(":")[1]
-        if d["id"] == "SPY":
+        sym = ysym(d)
+        if d["id"] == "SPY" or d.get("tipo") == "etf":
             continue
         previa = previas.get(d["id"], {"id": d["id"]})
         try:
@@ -224,7 +229,7 @@ def main():
     os.replace(f_mer + ".tmp", f_mer)
     for d in nuevas:
         try:
-            diarios[d["id"]] = {f: v for f, v in y.serie(d["sym"].split(":")[1], "2y") if f >= desde}
+            diarios[d["id"]] = {f: v for f, v in y.serie(ysym(d), "2y") if f >= desde}
         except Exception as e:
             mal.append("%s diario (%s)" % (d["id"], e))
         time.sleep(0.3)

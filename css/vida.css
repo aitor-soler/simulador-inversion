@@ -138,3 +138,7 @@ body{background:radial-gradient(900px 380px at 15% -120px,var(--glow),transparen
   .barra-dp i{transform-origin:left;animation:vs-barra .7s cubic-bezier(.3,0,.2,1) both}
 }
 .sube,.baja{border-radius:6px}
+
+/* ---------- Fondos indexados (ETF) ---------- */
+.chips-sep{flex-basis:100%;margin:8px 0 0;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+#hot-warn.info-etf{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--ink)}

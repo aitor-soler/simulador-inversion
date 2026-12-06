@@ -28,7 +28,7 @@
   $("m-cambio").addEventListener("input",function(){cambioManual=true;$("m-cambio-info").textContent="Cambio escrito por ti.";});
 
   // ---------- Formulario ----------
-  $("m-emp").innerHTML=S.DATA.map(function(d){return '<option value="'+d.id+'">'+d.name+'</option>';}).join("")+'<option value="otra">Otra…</option>';
+  $("m-emp").innerHTML=S.opciones(null)+'<option value="otra">Otra…</option>';
   function reiniciarForm(){
     editando=null;ultimos=[];
     $("m-fecha").value=I.hoy();$("m-fecha").max=I.hoy();
@@ -41,7 +41,10 @@
     ["m-fecha","m-acciones","m-precio","m-importe","m-comision","m-otra","m-cambio"].forEach(function(id){error(id,"");});
     actualizarVenderTodo();
   }
-  $("m-emp").addEventListener("change",function(e){$("m-otra-box").hidden=(e.target.value!=="otra");actualizarVenderTodo();});
+  $("m-emp").addEventListener("change",function(e){
+    $("m-otra-box").hidden=(e.target.value!=="otra");actualizarVenderTodo();
+    var d=S.porId(e.target.value);if(d&&d.moneda){$("m-moneda").value=d.moneda;monedaForm();}   // los ETF van en euros
+  });
   $("m-tipo").addEventListener("change",actualizarVenderTodo);
   $("m-otra").addEventListener("input",actualizarVenderTodo);
   $("m-fecha").addEventListener("change",function(){actualizarVenderTodo();if(!cambioManual&&$("m-moneda").value==="USD")buscarCambio();});
@@ -237,9 +240,15 @@
   });
   $("p-auto").addEventListener("click",function(){
     var clave=I.ajustes.clave;
+    // Los ETF (en euros) no necesitan clave: su precio lo guarda el bot.
+    var etfs=I.calcular().posiciones.filter(function(p){var d=S.porId(p.emp);return d&&d.tipo==="etf";});
+    if(etfs.length)Promise.all(etfs.map(function(p){var d=S.porId(p.emp);
+      return COT.deRespaldo(d.y).then(function(q){if(q&&q.c>0&&(p.moneda||"EUR")==="EUR"){I.precios[p.clave]={precio:Math.round(q.c*100)/100,moneda:"EUR",fecha:I.hoy(),auto:true};return 1;}return 0;});
+    })).then(function(r){I.guardar();if(!clave)pmsg("Precio de tus ETF actualizado ("+r.reduce(function(a,b){return a+b;},0)+" de "+etfs.length+"). Para las acciones hace falta la clave de Finnhub.");});
+    if(!clave&&etfs.length)return;
     if(!clave){pmsg("Para actualizar solos los precios necesitas una clave gratuita de Finnhub. Pulsa tu cuenta (arriba a la derecha) y abre «Copia en archivo y clave de precios».");$("ajustes").open=true;return;}
-    var pos=I.calcular().posiciones.filter(function(p){return S.porId(p.emp);});
-    if(!pos.length){pmsg("No tienes empresas de la lista con precio automático. Pon el precio a mano.");return;}
+    var pos=I.calcular().posiciones.filter(function(p){var d=S.porId(p.emp);return d&&d.tipo!=="etf";});
+    if(!pos.length){pmsg(etfs.length?"Precio de tus ETF actualizado.":"No tienes empresas de la lista con precio automático. Pon el precio a mano.");return;}
     var btn=$("p-auto");btn.disabled=true;pmsg("Buscando precios…");
     I.ajustes.cambio&&(I.ajustes.cambio.consultado="");
     I.refrescarCambio().then(function(){

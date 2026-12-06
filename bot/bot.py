@@ -255,10 +255,26 @@ def guardar(d, mem=None):
 F_AHORA = os.path.join(AQUI, "web", "ahora.json")
 
 
+def etfs_web():
+    """Símbolos de Yahoo de los ETF de la web (bot/web/empresas.js), para tener también su precio."""
+    try:
+        with open(os.path.join(AQUI, "web", "empresas.js"), encoding="utf-8") as f:
+            txt = f.read()
+        lista = json.loads(txt[txt.index("["):txt.rindex("]") + 1])
+        return [e["y"] for e in lista if e.get("y")]
+    except Exception:
+        return []
+
+
 def guardar_precios_web(qs):
     """Precios de ahora de todas las empresas, para que la web los use si Finnhub no responde."""
     if not qs or "SPY" not in qs:
         return
+    qs = dict(qs)
+    try:
+        qs.update(yahoo.precios(etfs_web()))   # los ETF europeos (en euros)
+    except Exception:
+        pass
     t = max(q.get("t") or 0 for q in qs.values())
     _escribir(F_AHORA, {"t": t, "generado": ahora().isoformat(timespec="minutes"),
                         "p": {s: [round(q["c"], 4), round(q.get("dp") or 0, 2), round(q.get("pc") or 0, 4)]

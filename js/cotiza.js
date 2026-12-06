@@ -53,14 +53,14 @@
   // Símbolo de bolsa de una empresa de la web (por su id) o el propio texto.
   function simbolo(id){
     var e=(window.EMPRESAS||[]).filter(function(x){return x.id===id;})[0];
-    return e?String(e.sym).split(":")[1]||e.id:id;
+    return e?e.y||String(e.sym).split(":")[1]||e.id:id;
   }
 
   window.COT={
     clave:clave,fh:fh,suave:suave,simbolo:simbolo,
     // Precio de ahora: de Finnhub y, si no hay clave o no responde, del respaldo del bot.
     precio:function(sym){
-      if(!clave()||finnhubMal>=3)return deRespaldo(sym);
+      if(!clave()||finnhubMal>=3||/\.(DE|AS|MI|PA|L|MC|SW)$/.test(sym))return deRespaldo(sym);
       return fh("quote?symbol="+encodeURIComponent(sym),60).then(function(q){finnhubMal=0;return q&&q.c>0?q:deRespaldo(sym);},
         function(e){if(String(e&&e.message)!=="límite")finnhubMal++;return deRespaldo(sym);});
     },

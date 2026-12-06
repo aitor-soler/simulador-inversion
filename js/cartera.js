@@ -34,7 +34,7 @@
 
   function pintar(){
     $("c-filas").innerHTML=filas.map(function(f,i){
-      return '<div class="fila"><select data-i="'+i+'" aria-label="Empresa '+(i+1)+'">'+S.DATA.filter(function(d){return !d.sinHistoria;}).map(function(d){return '<option value="'+d.id+'"'+(d.id===f.id?" selected":"")+'>'+d.name+'</option>';}).join("")+'</select>'+
+      return '<div class="fila"><select data-i="'+i+'" aria-label="Empresa '+(i+1)+'">'+S.opciones(f.id,function(d){return !d.sinHistoria;})+'</select>'+
         '<input type="number" data-i="'+i+'" min="1" max="1000000" step="10" value="'+f.amount+'" aria-label="Euros en la empresa '+(i+1)+'"><span class="muted">€</span>'+
         '<button type="button" class="del" data-del="'+i+'" aria-label="Quitar fila '+(i+1)+'"'+(filas.length===1?" disabled":"")+'>Quitar</button></div>';
     }).join("");

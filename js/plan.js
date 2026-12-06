@@ -26,8 +26,8 @@
   $("o-usar").addEventListener("click",function(){$("o-ya").value=Math.round(valorCartera());pintarObjetivo();});
 
   // ---------- Reparto mensual ----------
-  if(!I.objetivos.length)I.objetivos=[{id:"SPY",pct:70},{id:"NVDA",pct:15},{id:"SONY",pct:15}];
-  function opciones(sel){return S.DATA.map(function(d){return '<option value="'+d.id+'"'+(d.id===sel?" selected":"")+'>'+d.name+'</option>';}).join("");}
+  if(!I.objetivos.length)I.objetivos=[{id:"EUNL",pct:70},{id:"IS3N",pct:10},{id:"NVDA",pct:10},{id:"SONY",pct:10}];
+  function opciones(sel){return S.opciones(sel);}
   function pintarObjetivos(){
     $("x-filas").innerHTML=I.objetivos.map(function(o,i){
       return '<div class="fila"><select data-i="'+i+'" aria-label="Empresa '+(i+1)+'">'+opciones(o.id)+'</select>'+
@@ -63,6 +63,7 @@
           '<td class="num"><b>'+(c<0.5?"Nada":I.eur.format(c))+'</b>'+(caro?'<span class="d aviso-txt">La comisión sería un '+I.num(fee/c*100,1)+' %</span>':'')+'</td></tr>';
       }).join("")+'</tbody></table></div>'+
       (fuera.length?'<p class="small muted">Tienes acciones que no están en tu reparto ('+fuera.map(function(k){var p=I.calcular().posiciones.filter(function(x){return x.clave===k;})[0];return I.esc(p?p.nombre:k);}).join(", ")+'). Cuentan para el total, pero no se compran.</p>':'')+
+      '<p class="small muted">En Revolut puedes comprar por importe (en fracciones), así que no hace falta llegar al precio de una participación entera. Para los ETF también puedes programar un plan de inversión mensual y que se compre solo.</p>'+
       '<p class="small muted">Se reparte el dinero nuevo entre las empresas que se han quedado por debajo de su porcentaje, sin vender nada. '+(total>0?"Usa el valor actual de lo que tienes en Mis inversiones.":"Como aún no tienes nada apuntado, se reparte según tus porcentajes.")+' Es un cálculo para mantener el reparto que tú eliges, no una recomendación de qué comprar.</p>';
   }
   $("x-filas").addEventListener("change",function(e){

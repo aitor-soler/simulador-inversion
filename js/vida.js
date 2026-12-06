@@ -14,6 +14,8 @@
     var base=sym.replace(/[^A-Z0-9.\-]/g,""),ini=base.replace(/\..*$/,"").slice(0,sym==="SPY"?3:2);
     var cls="logo"+(grande?" grande":"");
     if(sym==="SPY"||sym==="^GSPC")return '<span class="'+cls+' indice" aria-hidden="true">500</span>';
+    var etf=(window.EMPRESAS||[]).filter(function(e){return e.tipo==="etf"&&(e.id===sym||e.y===sym);})[0];
+    if(etf)return '<span class="'+cls+' indice" aria-hidden="true">ETF</span>';
     var k=malos[base]||0;
     if(k>=FUENTES.length)return '<span class="'+cls+'" style="--h:'+tono(base)+'" aria-hidden="true">'+ini+'</span>';
     return '<span class="'+cls+'" style="--h:'+tono(base)+'" data-ini="'+ini+'" aria-hidden="true"><img src="'+FUENTES[k](base)+'" alt="" loading="lazy" decoding="async" data-s="'+base+'" data-k="'+k+'" onerror="LOGO.fallo(this)" onload="LOGO.bien(this)"></span>';

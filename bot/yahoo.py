@@ -13,6 +13,9 @@ UA = {"User-Agent": "Mozilla/5.0"}
 
 
 def _y(sym):
+    # Las de EE. UU. con punto (BRK.B) en Yahoo van con guion; las europeas (EUNL.DE) ya vienen en formato Yahoo.
+    if sym.endswith((".DE", ".AS", ".MI", ".PA", ".L", ".MC", ".SW")):
+        return sym
     return sym.replace(".", "-")
 
 

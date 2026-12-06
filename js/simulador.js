@@ -19,7 +19,14 @@
     d.worst=Math.min.apply(null,d.yrs);d.best=Math.max.apply(null,d.yrs);
   });
   // Lo que comparten las otras secciones (cartera y compras).
-  window.SIM={DATA:DATA,eur:eur,pc:pc,H:H,MARKET:MARKET,Z10:Z10,porId:function(id){return DATA.filter(function(d){return d.id===id;})[0]||null;}};
+  // Desplegable con las empresas y, aparte, los fondos indexados (ETF).
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function opciones(sel,filtro){
+    var l=filtro?DATA.filter(filtro):DATA,op=function(x){return '<option value="'+x.id+'"'+(x.id===sel?" selected":"")+'>'+esc(x.name)+'</option>';};
+    var e=l.filter(function(x){return x.tipo!=="etf";}),f=l.filter(function(x){return x.tipo==="etf";});
+    return f.length?'<optgroup label="Fondos indexados (ETF, en euros)">'+f.map(op).join("")+'</optgroup><optgroup label="Empresas">'+e.map(op).join("")+'</optgroup>':e.map(op).join("");
+  }
+  window.SIM={DATA:DATA,eur:eur,pc:pc,H:H,MARKET:MARKET,Z10:Z10,opciones:opciones,porId:function(id){return DATA.filter(function(d){return d.id===id;})[0]||null;}};
 
   var state={id:"NVDA",amount:200,monthly:0,neto:true,fee:1,cmp:"SPY",parecida:"NVDA",mcT:5},custom=null;
   try{var s=JSON.parse(localStorage.getItem("simulador-inv")||"null");
@@ -68,7 +75,9 @@
   function render(){
     var d=current(),a=state.amount;
     $("pick-name").textContent=d.name;
-    $("chips").innerHTML=DATA.map(function(x){return '<button type="button" data-id="'+x.id+'" aria-pressed="'+(x.id===state.id)+'">'+x.name+'</button>';}).join("")+
+    var chip=function(x){return '<button type="button" data-id="'+x.id+'" aria-pressed="'+(x.id===state.id)+'">'+x.name+'</button>';};
+    $("chips").innerHTML=DATA.filter(function(x){return x.tipo!=="etf";}).map(chip).join("")+
+      '<span class="chips-sep">Fondos indexados (ETF)</span>'+DATA.filter(function(x){return x.tipo==="etf";}).map(chip).join("")+
       (custom?'<button type="button" data-id="_custom" aria-pressed="'+(state.id==="_custom")+'">'+custom.name+' (estimación)</button>':"");
     var quien=(a>0?eur.format(a):"")+(a>0&&state.monthly>0?" + ":"")+(state.monthly>0?eur.format(state.monthly)+" al mes":"");
     $("t-fwd").textContent="Cuánto podrías tener con "+(quien||"0 €")+" en "+d.name+(state.neto?", ya restados comisiones e impuestos":"");
@@ -82,12 +91,13 @@
     $("fwd-note").textContent="Son escenarios, no predicciones. Nadie sabe cuál se cumplirá, y el resultado real puede quedar fuera de los tres."+
       (state.neto?" Se resta "+(state.fee>0?eur2(state.fee)+" de comisión en cada compra y al vender, y ":"")+"el impuesto sobre la ganancia (19 % hasta 6.000 €, más por encima) como si lo vendieras todo al final del plazo.":" Sin restar comisiones ni impuestos.");
     pintarComparacion(d);
-    var w=$("hot-warn"),pb=$("proxy-box");
+    var w=$("hot-warn"),pb=$("proxy-box");w.classList.toggle("info-etf",d.tipo==="etf");
     pb.hidden=!d.sinHistoria;
     if(d.sinHistoria){
       $("proxy-sel").innerHTML=DATA.filter(function(x){return !x.sinHistoria;}).map(function(x){return '<option value="'+x.id+'"'+(x.id===state.parecida?" selected":"")+'>'+x.name+'</option>';}).join("");
     }
-    if(d.sinHistoria){var sa=d.salida,par=SIMporId(state.parecida);w.hidden=false;w.textContent=d.name+" empezó a cotizar en bolsa el "+sa.fecha+": salió a "+usd(sa.precio)+" y abrió a "+usd(sa.apertura)+". No tiene ni un año de historia, así que no hay historia que repetir y no se sabe todavía cuánto sube y baja. Para la columna de «si le va mal» y los 10.000 casos de abajo se supone que se mueve tanto como "+par.name+" (puedes cambiarlo justo debajo). Ten en cuenta también que esta web la ha hecho Claude, la IA de Anthropic: contrasta lo que veas con otras fuentes.";}
+    if(d.tipo==="etf"){w.hidden=false;w.innerHTML="<b>Fondo indexado (ETF).</b> Copia el "+d.indice+". Con una sola compra tienes un poco de todas, así que sube y baja mucho menos que una empresa suelta. Cuesta un "+String(d.ter).replace(".",",")+" % al año (TER), que ya va descontado en su precio. Cotiza en euros en la bolsa alemana (Xetra) · ISIN "+d.isin+": búscalo así en Revolut.";}
+    else if(d.sinHistoria){var sa=d.salida,par=SIMporId(state.parecida);w.hidden=false;w.textContent=d.name+" empezó a cotizar en bolsa el "+sa.fecha+": salió a "+usd(sa.precio)+" y abrió a "+usd(sa.apertura)+". No tiene ni un año de historia, así que no hay historia que repetir y no se sabe todavía cuánto sube y baja. Para la columna de «si le va mal» y los 10.000 casos de abajo se supone que se mueve tanto como "+par.name+" (puedes cambiarlo justo debajo). Ten en cuenta también que esta web la ha hecho Claude, la IA de Anthropic: contrasta lo que veas con otras fuentes.";}
     else if(d.cagr>0.25){w.hidden=false;w.textContent=d.name+" ha subido una media del "+(d.cagr*100).toFixed(0)+" % al año en "+d.cagrNota+". Muy pocas empresas mantienen ese ritmo otra década: cuanto más grande es una empresa, más difícil le resulta seguir multiplicándose. Toma la tercera columna como un techo optimista.";}
     else if(d.est){w.hidden=false;w.textContent="Los datos de "+d.name+" son una estimación de Claude a partir de lo que recuerda, sin comprobar con una fuente. Úsalos solo como orientación.";}
     else if(d.yrs.length<5){w.hidden=false;w.textContent=d.name+" lleva poco tiempo cotizando en bolsa, así que hay pocos años con los que calcular. Sus escenarios son mucho menos fiables que los de una empresa con una larga historia.";}
@@ -198,7 +208,7 @@
     var otras=DATA.filter(function(x){return x.id!==d.id;});
     if(!otras.some(function(x){return x.id===state.cmp;}))state.cmp=(d.id==="SPY"?"NVDA":"SPY");
     var b=DATA.filter(function(x){return x.id===state.cmp;})[0];
-    $("cmp-sel").innerHTML=otras.map(function(x){return '<option value="'+x.id+'"'+(x.id===b.id?" selected":"")+'>'+x.name+'</option>';}).join("");
+    $("cmp-sel").innerHTML=opciones(b.id,function(x){return otras.indexOf(x)>-1;});
     $("t-cmp").textContent=d.name+" frente a "+b.name;
     $("cmp-a").textContent=d.name;$("cmp-b").textContent=b.name;
     var T=5,a=state.amount;

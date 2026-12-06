@@ -104,7 +104,7 @@
 <div class="view" id="v-simulador">
 <div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab" aria-selected="true">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a></div>
 <section class="hola">
-  <div><h1>Simulador</h1><p class="muted">Simula antes de invertir: cuánto podría valer lo que pongas en una empresa.</p></div>
+  <div><h1>Simulador</h1><p class="muted">Simula antes de invertir: cuánto podría valer lo que pongas en una empresa o en un fondo indexado.</p></div>
 </section>
 
 <section class="panel" aria-label="Tu inversión">
@@ -114,7 +114,7 @@
     <label class="check" for="neto"><input type="checkbox" id="neto" checked><span>Restar comisiones e impuestos (lo que te llegaría al vender)</span></label>
     <label class="inline" for="fee">Comisión por compra o venta <input type="number" id="fee" min="0" max="50" step="0.5" value="1"> €</label>
   </div>
-  <p class="small muted" id="fee-tip">En los planes automáticos de Trade Republic la compra mensual es gratis: si vas a usar uno, pon 0 y solo pagarás al vender.</p>
+  <p class="small muted" id="fee-tip">Si usas un plan de inversión automático sin comisión de compra (los hay para ETF), pon 0 y solo pagarás al vender.</p>
 </section>
 
 <section class="panel">
@@ -368,7 +368,7 @@
       <div class="campo"><label for="m-importe">Importe (<span class="m-sim">$</span>)</label><input type="number" id="m-importe" min="0" step="0.01" inputmode="decimal" placeholder="40"><span class="err" id="m-importe-err"></span></div>
       <div class="campo" id="m-cambio-box"><label for="m-cambio">Cambio ese día (€ por 1 $)</label><input type="number" id="m-cambio" min="0" step="any" inputmode="decimal" placeholder="0,91"><span class="d small muted" id="m-cambio-info"></span><span class="err" id="m-cambio-err"></span></div>
       <div class="campo"><label for="m-comision">Comisión (<span class="m-sim">$</span>)</label><input type="number" id="m-comision" min="0" step="0.01" inputmode="decimal" value="1"><span class="err" id="m-comision-err"></span></div>
-      <div class="campo ancho"><label for="m-nota">Nota (opcional)</label><input type="text" id="m-nota" maxlength="80" placeholder="Por ejemplo: en Trade Republic" autocomplete="off"></div>
+      <div class="campo ancho"><label for="m-nota">Nota (opcional)</label><input type="text" id="m-nota" maxlength="80" placeholder="Por ejemplo: plan mensual de Revolut" autocomplete="off"></div>
       <div class="campo ancho"><div class="acciones">
         <button type="submit" class="btn" id="m-guardar">Guardar operación</button>
         <button type="button" class="btn sec" id="m-todo" hidden>Vender todo</button>
