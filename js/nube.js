@@ -39,6 +39,11 @@
     return ["simulador-compras","simulador-seguimiento","simulador-cartera","simulador-objetivos"].some(function(k){
       try{var o=JSON.parse(d[k]||"[]");return Array.isArray(o)&&o.length>0;}catch(e){return false;}});
   }
+  // Lo que el usuario ha apuntado a mano (operaciones y seguimiento); el reparto de ejemplo del plan no cuenta.
+  function hayPropios(d){
+    return ["simulador-compras","simulador-seguimiento"].some(function(k){
+      try{var o=JSON.parse(d[k]||"[]");return Array.isArray(o)&&o.length>0;}catch(e){return false;}});
+  }
   function iguales(a,b){return CLAVES.every(function(k){return (a[k]||null)===(b[k]||null);});}
   function aplicar(d){
     // Copia de lo que había en este dispositivo antes de cambiarlo, por si hiciera falta recuperarlo.
@@ -148,6 +153,7 @@
       ultimaCopia=(r.data.datos||{}).__copia||null;
       if(r.data.actualizado===m.version){return m.sucio?subir():ponerEstado("ok");}
       if(iguales(nube,aqui)){m.version=r.data.actualizado;m.sucio=false;m.base=nube;guardarMeta(m);return ponerEstado("ok");}
+      if(!m.base&&hayDatos(nube)&&!hayPropios(aqui)){return usarNube(nube,r.data.actualizado);}   // dispositivo nuevo sin nada apuntado: trae lo de la cuenta
       if(!m.base&&hayDatos(aqui)){                                    // primera vez en este dispositivo y ya tenía datos suyos
         if(!hayDatos(nube))return subir();
         preguntar(nube,aqui,r.data.actualizado);return;
