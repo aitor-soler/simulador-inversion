@@ -206,3 +206,23 @@ body{background:radial-gradient(900px 380px at 15% -120px,var(--glow),transparen
 .gf svg path.g-bot:not(.gf-area){stroke:var(--accent)}
 .gf svg path.g-spy{stroke:var(--muted);stroke-width:1.8}
 .en-demo .solo-real{display:none!important}
+
+/* ---------- Calendario de bolsa ---------- */
+.cal-hoy{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.cal-hoy>div{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+.cal-hoy .punto{margin-top:6px;flex:none}
+.cal-mes{margin:4px 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft)}
+.cal-lista{list-style:none;padding:0;margin:0}
+.cal-fila{display:grid;grid-template-columns:7.2em 6.2em 1fr;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.cal-fila:last-child{border-bottom:0}
+.cal-dia{font-family:var(--mono);font-size:.82rem;color:var(--muted);white-space:nowrap}
+.cal-bolsa.ambas{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.cal-bolsa{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;justify-self:start}
+.cal-bolsa.us{background:color-mix(in srgb,#3b6fd8 15%,transparent);color:#3b6fd8}
+.cal-bolsa.de{background:color-mix(in srgb,#d9a21c 18%,transparent);color:#a87a0c}
+.cal-corto{color:var(--hot,#d98a1c)}
+.cal-todo{margin-top:8px}
+.cal-todo summary{cursor:pointer;color:var(--accent);font-weight:600}
+.cal-nota{margin:10px 0 0}
+@media (max-width:520px){.cal-hoy{grid-template-columns:1fr}.cal-fila{grid-template-columns:7.2em 1fr;}.cal-fila>span:last-child{grid-column:1/-1}}
+.in-grid.dos{align-items:start}

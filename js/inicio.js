@@ -14,36 +14,50 @@
   function cls(x){return x>0.0001?"up":x<-0.0001?"down":"";}
   function signo(x){return (x>0?"+":"")+e2(x);}
 
-  // ---------- Bolsa de Nueva York abierta o cerrada ----------
-  var FESTIVOS=["2026-01-01","2026-01-19","2026-02-16","2026-04-03","2026-05-25","2026-06-19","2026-07-03","2026-09-07","2026-11-26","2026-12-25",
-    "2027-01-01","2027-01-18","2027-02-15","2027-03-26","2027-05-31","2027-06-18","2027-07-05","2027-09-06","2027-11-25","2027-12-24"];
-  var MEDIO_DIA=["2026-11-27","2026-12-24","2027-11-26"];
-  function horaNY(d){
-    var p={};new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23",weekday:"short"})
-      .formatToParts(d).forEach(function(x){p[x.type]=x.value;});
-    return {fecha:p.year+"-"+p.month+"-"+p.day,min:(+p.hour)*60+(+p.minute),dia:p.weekday};
-  }
-  function bolsa(){
-    var ahora=new Date(),ny=horaNY(ahora);
-    var finde=ny.dia==="Sat"||ny.dia==="Sun",fest=FESTIVOS.indexOf(ny.fecha)>-1;
-    var cierra=MEDIO_DIA.indexOf(ny.fecha)>-1?13*60:16*60;
-    var local=function(minNY){return new Date(ahora.getTime()+(minNY-ny.min)*60000).toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});};
-    if(finde)return {abierta:false,txt:"Bolsa de EE. UU. cerrada (fin de semana)"};
-    if(fest)return {abierta:false,txt:"Bolsa de EE. UU. cerrada hoy (festivo)"};
-    if(ny.min<570)return {abierta:false,txt:"La bolsa de EE. UU. abre a las "+local(570)};
-    if(ny.min<cierra)return {abierta:true,txt:"Bolsa de EE. UU. abierta, cierra a las "+local(cierra)+(cierra<960?" (hoy cierra antes)":"")};
-    return {abierta:false,txt:"Bolsa de EE. UU. cerrada hasta mañana"};
-  }
+  // ---------- Bolsas abiertas o cerradas (calendario en js/calendario.js) ----------
+  function bolsa(){return CAL.estado("us");}
   function pintarBolsa(){
     var b=bolsa(),e=$("estado-bolsa");
     e.innerHTML='<i class="punto '+(b.abierta?"si":"no")+'"></i>'+(b.abierta?"Abierta":"Cerrada");e.title=b.txt;
     var f=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
     $("in-fecha").textContent=f.charAt(0).toUpperCase()+f.slice(1)+" · "+b.txt;
+    pintarCalendario();
+  }
+
+  // ---------- Calendario de bolsa ----------
+  function diaCorto(f){var d=new Date(f+"T12:00:00Z");return d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}).replace(/\./g,"");}
+  function diaLargo(f){var d=new Date(f+"T12:00:00Z");return d.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});}
+  // Si las dos bolsas cierran el mismo día, una sola fila.
+  function agrupar(l){
+    var r=[];l.forEach(function(x){var u=r[r.length-1];
+      if(u&&u.f===x.f&&u.tipo==="cerrada"&&x.tipo==="cerrada"&&u.motivo===x.motivo){u.id="ambas";return;}
+      r.push(Object.assign({},x));});
+    return r;
+  }
+  function filaCal(x){
+    var m=x.id==="ambas"?{nombre:"Las dos"}:CAL.M[x.id];
+    return '<li class="cal-fila"><span class="cal-dia">'+diaCorto(x.f)+'</span><span class="cal-bolsa '+x.id+'">'+m.nombre+'</span>'+
+      (x.tipo==="cerrada"?'<span><b class="down">Cerrada</b> <span class="muted">· '+esc(x.motivo)+'</span></span>'
+        :'<span><b class="cal-corto">Cierra a las '+CAL.cierreEs(x.id,x.f,x.cierra)+'</b> <span class="muted">· '+esc(x.motivo)+'</span></span>')+'</li>';
+  }
+  function pintarCalendario(){
+    var box=$("in-cal");if(!box||!window.CAL)return;
+    var hoy=new Date(),us=CAL.estado("us",hoy),de=CAL.estado("de",hoy);
+    var ult=CAL.ultimoDiaMes("de",hoy.getFullYear(),hoy.getMonth()),hoyF=hoy.toLocaleDateString("en-CA",{timeZone:"Europe/Madrid"});
+    var prox=agrupar(CAL.proximos(hoyF,60)).slice(0,6),todo=agrupar(CAL.proximos(hoyF,400));
+    var h='<div class="cal-hoy">'+
+      '<div><i class="punto '+(us.abierta?"si":"no")+'"></i><span><b>EE. UU.</b> <span class="muted small">('+CAL.M.us.para+')</span><br><span class="small">'+us.txt.replace(/^Bolsa de EE\. UU\. /,"").replace(/^./,function(c){return c.toUpperCase();})+'</span></span></div>'+
+      '<div><i class="punto '+(de.abierta?"si":"no")+'"></i><span><b>Alemania</b> <span class="muted small">('+CAL.M.de.para+')</span><br><span class="small">'+de.txt.replace(/^Bolsa alemana /,"").replace(/^./,function(c){return c.toUpperCase();})+'</span></span></div></div>';
+    if(ult&&ult.f>=hoyF)h+='<p class="small cal-mes">📅 Último día para comprar tus ETF este mes: <b>'+diaLargo(ult.f)+'</b>'+(ult.info.tipo==="corto"?' (hasta las '+CAL.cierreEs("de",ult.f,ult.info.cierra)+')':'')+'.</p>';
+    h+=prox.length?'<ul class="cal-lista">'+prox.map(filaCal).join("")+'</ul>':'<p class="small muted">No hay festivos ni medias jornadas en los próximos 60 días.</p>';
+    if(todo.length>prox.length)h+='<details class="cal-todo"><summary class="small">Ver todo el calendario (hasta '+new Date(todo[todo.length-1].f+"T12:00:00Z").getUTCFullYear()+')</summary><ul class="cal-lista">'+todo.map(filaCal).join("")+'</ul></details>';
+    h+='<p class="small muted cal-nota">Horas de España. Los fines de semana no abre ninguna. Los bots no operan los días que su bolsa está cerrada.</p>';
+    box.innerHTML=h;
   }
 
   // ---------- Precios ----------
   function posiciones(){return I.calcular().posiciones;}
-  function simDe(p){var d=window.SIM&&window.SIM.porId(p.emp);return d?String(d.sym).split(":")[1]:null;}
+  function simDe(p){var d=window.SIM&&window.SIM.porId(p.emp);return d?C.simbolo(d.id):null;}
   // Pide los precios del día y, de paso, actualiza los de Mis inversiones (como el botón Actualizar precios).
   function cargarPrecios(forzar){
     if(cargando)return;
