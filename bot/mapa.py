@@ -13,6 +13,10 @@ import yahoo
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FUERA_SP = {"ANT", "SONY", "BABA", "AMPX", "SAN", "SPY"}   # de "tuyas", pero no están en el S&P 500
+# Empresas con dos tipos de acciones: Yahoo da el total de la empresa en las dos, así que solo se pinta una.
+DOBLES = {"GOOG", "FOX", "NWS"}
+# Berkshire publica sus acciones en equivalentes de clase A; una A son 1.500 B.
+POR = {"BRK.B": 1500}
 
 
 def acciones(sym):
@@ -38,10 +42,21 @@ def acciones(sym):
     return None
 
 
+def toca():
+    """True si mapa.json tiene más de 7 días (o no existe)."""
+    try:
+        with open(os.path.join(AQUI, "web", "mapa.json"), encoding="utf-8") as f:
+            g = json.load(f)["generado"]
+        return (time.time() - time.mktime(time.strptime(g, "%Y-%m-%d"))) > 7 * 86400
+    except Exception:
+        return True
+
+
 def main():
     with open(os.path.join(AQUI, "config.json"), encoding="utf-8") as f:
         cfg = json.load(f)
-    syms = list(dict.fromkeys([s for s in cfg["tuyas"] if s not in FUERA_SP] + cfg["grandes"] + cfg["sp500"]))
+    syms = [s for s in dict.fromkeys([s for s in cfg["tuyas"] if s not in FUERA_SP] + cfg["grandes"] + cfg["sp500"])
+            if s not in DOBLES]
     previo = {}
     destino = os.path.join(AQUI, "web", "mapa.json")
     try:
@@ -53,7 +68,7 @@ def main():
         nums = list(ex.map(acciones, syms))
     filas, faltan = [], 0
     for s, n in zip(syms, nums):
-        n = n or previo.get(s)          # si Yahoo falla con una, se queda la de la semana pasada
+        n = n * POR.get(s, 1) if n else previo.get(s)   # si Yahoo falla con una, se queda la de la semana pasada
         if not n:
             faltan += 1
             continue
@@ -67,4 +82,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    if "--si-toca" not in sys.argv or toca():
+        main()

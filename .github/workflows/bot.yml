@@ -71,6 +71,11 @@ jobs:
           FINNHUB_KEY: ${{ secrets.FINNHUB_KEY }}
         run: python3 bot/bot_ia.py "${{ steps.modo.outputs.modo }}" ${{ inputs.forzar && '--forzar' || '' }}
 
+      - name: Datos del mapa de calor (una vez a la semana)
+        if: steps.modo.outputs.modo != 'prueba' && steps.modo.outputs.modo != 'reaprender' && steps.modo.outputs.modo != 'entrenar_ia'
+        continue-on-error: true
+        run: python3 bot/mapa.py --si-toca
+
       - name: Guardar la historia de las empresas (caché)
         if: hashFiles('bot/cache/.nuevo') != ''
         uses: actions/cache/save@v4

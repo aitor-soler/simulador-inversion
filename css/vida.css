@@ -246,3 +246,21 @@ button.cinta-it:hover{background:var(--surface-2)}
 @keyframes cinta{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.cinta-pista{animation:none}.cinta-ventana{overflow-x:auto}}
 @media (max-width:520px){.cinta-largo{display:none}.cinta-et{padding:0 9px}.cinta-it{padding:0 12px}}
+
+/* ---------- Mapa de calor ---------- */
+.mp-cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px}
+.mp-cab h2{margin:0}
+#mp-info .cinta-et{display:inline-flex;padding:0;background:none;border:0;font-size:.7rem}
+.mp-mapa{position:relative;width:100%;margin-top:10px;border-radius:12px;overflow:hidden;background:#1b1e25;user-select:none}
+.mp-sec{position:absolute;box-sizing:border-box;border:1px solid #11141a;overflow:hidden}
+.mp-sec-cab{position:absolute;left:0;right:0;top:0;padding:0 6px;display:flex;align-items:center;gap:6px;background:#14171d;color:#cfd5dc;font-size:.7rem;white-space:nowrap;overflow:hidden;text-transform:uppercase;letter-spacing:.03em}
+.mp-sec-cab b{font-weight:700;color:#fff}
+.mp-emp{position:absolute;box-sizing:border-box;border:1px solid rgba(0,0,0,.35);padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;cursor:pointer;overflow:hidden;font-family:var(--body);line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:filter .12s}
+.mp-emp:hover{filter:brightness(1.25);z-index:1;outline:2px solid #fff;outline-offset:-2px}
+.mp-emp b{font-weight:700;letter-spacing:-.01em}
+.mp-emp span{opacity:.92;font-family:var(--mono)}
+.mp-tip{position:absolute;z-index:5;pointer-events:none;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow);font-size:.8rem;max-width:240px}
+.mp-tip[hidden]{display:none}
+.mp-leyenda{display:flex;align-items:center;gap:3px;justify-content:flex-end;margin-top:8px;color:var(--muted)}
+.mp-leyenda i{width:22px;height:10px;border-radius:2px}
+.mp-leyenda span{margin:0 4px;font-family:var(--mono)}
