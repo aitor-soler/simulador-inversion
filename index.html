@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f4f6f5">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/logo.svg">
-<script src="js/tema.js?v=202612232245"></script>
-<script src="js/vida.js?v=202612232245"></script>
-<script src="js/nube.js?v=202612232245"></script>
+<script src="js/tema.js?v=202612251258"></script>
+<script src="js/vida.js?v=202612251258"></script>
+<script src="js/nube.js?v=202612251258"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=202612232245">
-<link rel="stylesheet" href="css/app.css?v=202612232245">
-<link rel="stylesheet" href="css/vida.css?v=202612232245">
+<link rel="stylesheet" href="css/estilos.css?v=202612251258">
+<link rel="stylesheet" href="css/app.css?v=202612251258">
+<link rel="stylesheet" href="css/vida.css?v=202612251258">
 </head>
 <body>
 <header class="topbar">
@@ -50,7 +50,7 @@
   <div class="hoja-cab"><h2>Más</h2><button type="button" class="mini" id="mas-cerrar">Cerrar</button></div>
   <div class="hoja-lista">
     <a href="#bot-ia"><b>Bot IA</b><span>El bot que elige con inteligencia artificial</span></a>
-    <a href="#simulador"><b>Simular</b><span>Una empresa, una mezcla o tu plan mensual</span></a>
+    <a href="#simulador"><b>Simular</b><span>Una empresa, una mezcla, tu plan o cuánto tendrás</span></a>
     <a href="#glosario"><b>Glosario</b><span>Qué significa cada palabra</span></a>
   </div>
 </dialog>
@@ -177,7 +177,7 @@
 </div>
 
 <div class="view" id="v-simulador">
-<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab" aria-selected="true">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a></div>
+<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab" aria-selected="true">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a><a href="#futuro" role="tab">¿Cuánto tendré?</a></div>
 <section class="hola">
   <div><h1>Simulador</h1><p class="muted">Simula antes de invertir: cuánto podría valer lo que pongas en una empresa o en un fondo indexado.</p></div>
 </section>
@@ -381,7 +381,7 @@
 
 
 <div class="view" id="v-cartera" hidden>
-<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab">Una empresa</a><a href="#cartera" role="tab" aria-selected="true">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a></div>
+<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab">Una empresa</a><a href="#cartera" role="tab" aria-selected="true">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a><a href="#futuro" role="tab">¿Cuánto tendré?</a></div>
   <section class="panel">
     <h2>Reparte tu dinero entre varias empresas</h2>
     <div id="c-filas" class="filas"></div>
@@ -482,8 +482,32 @@
 
 </div>
 
+<div class="view" id="v-futuro" hidden>
+<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab">Plan mensual</a><a href="#futuro" role="tab" aria-selected="true">¿Cuánto tendré?</a></div>
+  <section class="panel">
+    <h1 class="fu-h1">¿Cuánto tendré?</h1>
+    <p class="muted">Si inviertes un poco cada mes, ¿cuánto podrías tener con los años? Aquí ves el efecto del <span class="g">interés compuesto</span>: lo que ganas también empieza a ganar.</p>
+    <div class="form form-plan fu-form">
+      <div class="campo"><label for="fu-edad">Tengo (años)</label><input type="number" id="fu-edad" min="14" max="80" step="1" value="19" inputmode="numeric"></div>
+      <div class="campo"><label for="fu-mes">Invierto al mes (€)</label><input type="number" id="fu-mes" min="0" step="10" value="200" inputmode="decimal"></div>
+      <div class="campo"><label for="fu-ya">Ya tengo (€)</label><input type="number" id="fu-ya" min="0" step="50" value="0" inputmode="decimal"><button type="button" class="mini" id="fu-usar">Usar lo que vale mi cartera</button></div>
+      <div class="campo"><label for="fu-sube">Subo lo del mes cada año (%)</label><input type="number" id="fu-sube" min="0" max="20" step="1" value="0" inputmode="decimal"></div>
+    </div>
+    <div class="fu-edadobj"><label for="fu-obj">¿A qué edad lo miro? <b id="fu-obj-v">40</b></label><input type="range" id="fu-obj" min="20" max="70" step="1" value="40"></div>
+    <label class="fu-check small"><input type="checkbox" id="fu-real" checked> En euros de hoy (descontando una inflación del 2 % al año)</label>
+  </section>
+  <section class="panel fu-res" id="fu-res" aria-live="polite"></section>
+  <section class="panel">
+    <h2>Cómo crece con los años</h2>
+    <div id="fu-graf" class="bt-graf"></div>
+    <div class="bt-leyenda small"><span><i class="l-bot"></i>Normal (6 % al año)</span><span><i class="l-ig"></i>Bueno (9 %)</span><span><i class="l-spy"></i>Malo (3 %)</span><span><i class="l-base"></i>Lo que has puesto tú</span></div>
+    <div class="scroll"><table class="tabla-x fu-tabla"><thead><tr><th>Edad</th><th class="num">Has puesto</th><th class="num">Malo</th><th class="num">Normal</th><th class="num">Bueno</th></tr></thead><tbody id="fu-tabla"></tbody></table></div>
+    <p class="small muted">Malo, normal y bueno son rentabilidades medias de 3 %, 6 % y 9 % al año, ya restados los gastos del fondo. Para un fondo indexado mundial, el 6 % es una media razonable a largo plazo, pero no es una promesa: habrá años de caídas fuertes, y lo que cuenta es aguantar. No incluye impuestos: en España pagas entre el 19 % y el 30 % de lo que ganes cuando vendas.</p>
+  </section>
+</div>
+
 <div class="view" id="v-plan" hidden>
-<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab" aria-selected="true">Plan mensual</a></div>
+<div class="bt-elige sim-elige" role="tablist" aria-label="Qué simular"><a href="#simulador" role="tab">Una empresa</a><a href="#cartera" role="tab">Varias empresas</a><a href="#plan" role="tab" aria-selected="true">Plan mensual</a><a href="#futuro" role="tab">¿Cuánto tendré?</a></div>
   <section class="panel">
     <h2>¿Cuánto tengo que poner al mes?</h2>
     <div class="form form-plan">
@@ -602,27 +626,28 @@
 <script src="bot/web/empresas.js"></script>
 <script>(function(){var f=(window.EMPRESAS||[]).map(function(e){return e.dato||"";}).sort().pop();if(f){var p=f.split("-");document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sello-datos");if(s)s.textContent="Datos de las empresas del "+p[2]+"/"+p[1]+"/"+p[0]+" (Yahoo Finance, se actualizan solos cada día de bolsa)";});}})();</script>
 <script src="bot/web/precios.js"></script>
-<script src="js/graf.js?v=202612232245"></script>
-<script src="js/cotiza.js?v=202612232245"></script>
-<script src="js/grafico-directo.js?v=202612232245"></script>
-<script src="js/simulador.js?v=202612232245"></script>
-<script src="js/cartera.js?v=202612232245"></script>
+<script src="js/graf.js?v=202612251258"></script>
+<script src="js/cotiza.js?v=202612251258"></script>
+<script src="js/grafico-directo.js?v=202612251258"></script>
+<script src="js/simulador.js?v=202612251258"></script>
+<script src="js/cartera.js?v=202612251258"></script>
 <script src="bot/web/mercado.js"></script>
-<script src="js/mercado.js?v=202612232245"></script>
-<script src="js/inversiones.js?v=202612232245"></script>
-<script src="js/compras.js?v=202612232245"></script>
-<script src="js/plan.js?v=202612232245"></script>
-<script src="js/bot.js?v=202612232245"></script>
-<script src="js/buscar.js?v=202612232245"></script>
-<script src="js/seguimiento.js?v=202612232245"></script>
-<script src="js/indice.js?v=202612232245"></script>
-<script src="js/calendario.js?v=202612232245"></script>
-<script src="js/inicio.js?v=202612232245"></script>
-<script src="js/cinta.js?v=202612232245"></script>
-<script src="js/mapa.js?v=202612232245"></script>
-<script src="js/glosario.js?v=202612232245"></script>
-<script src="js/demo-datos.js?v=202612232245"></script>
-<script src="js/portada.js?v=202612232245"></script>
-<script src="js/pestanas.js?v=202612232245"></script>
+<script src="js/mercado.js?v=202612251258"></script>
+<script src="js/inversiones.js?v=202612251258"></script>
+<script src="js/compras.js?v=202612251258"></script>
+<script src="js/plan.js?v=202612251258"></script>
+<script src="js/futuro.js?v=202612251258"></script>
+<script src="js/bot.js?v=202612251258"></script>
+<script src="js/buscar.js?v=202612251258"></script>
+<script src="js/seguimiento.js?v=202612251258"></script>
+<script src="js/indice.js?v=202612251258"></script>
+<script src="js/calendario.js?v=202612251258"></script>
+<script src="js/inicio.js?v=202612251258"></script>
+<script src="js/cinta.js?v=202612251258"></script>
+<script src="js/mapa.js?v=202612251258"></script>
+<script src="js/glosario.js?v=202612251258"></script>
+<script src="js/demo-datos.js?v=202612251258"></script>
+<script src="js/portada.js?v=202612251258"></script>
+<script src="js/pestanas.js?v=202612251258"></script>
 </body>
 </html>
