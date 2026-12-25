@@ -42,15 +42,28 @@
   }
 
   // ---------- Buscador ----------
+  // Nombres que la gente escribe para el índice y las empresas/fondos de la propia web (salen aunque no haya clave).
+  var ALIAS={"s&p 500":"SPY","s&p500":"SPY","s&p":"SPY","sp500":"SPY","sp 500":"SPY","standard and poor's":"SPY","standard & poor's 500":"SPY"};
+  function norm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
+  function locales(q){
+    var n=norm(q);if(!n)return [];
+    var l=(window.EMPRESAS||[]).filter(function(x){return norm(x.name).indexOf(n)>-1||norm(x.id).indexOf(n)===0||(x.y&&norm(x.y).indexOf(n)===0)||(x.isin&&norm(x.isin).indexOf(n)===0);});
+    if(Object.keys(ALIAS).some(function(k){return k.indexOf(n)===0||n.indexOf(k)===0;}))l=(window.EMPRESAS||[]).filter(function(x){return x.id==="SPY";}).concat(l.filter(function(x){return x.id!=="SPY";}));
+    return l.slice(0,6).map(function(x){return {symbol:x.tipo==="etf"?x.name:(String(x.sym).split(":")[1]||x.id),description:x.tipo==="etf"?"Fondo indexado (ETF) · "+x.isin:x.name};});
+  }
+  function pintarLista(loc,fuera){
+    var vistos={},h=loc.concat(fuera||[]).filter(function(x){if(vistos[x.symbol])return false;vistos[x.symbol]=1;return true;}).slice(0,10);
+    $("bs-lista").innerHTML=h.map(function(x){return '<option value="'+esc(x.symbol)+'">'+esc(x.description)+'</option>';}).join("");
+  }
   var temp=null;
   $("bs-q").addEventListener("input",function(){
-    clearTimeout(temp);var q=this.value.trim();
+    clearTimeout(temp);var q=this.value.trim(),loc=locales(q);
+    pintarLista(loc);
     if(q.length<1||!clave())return;
     temp=setTimeout(function(){
       suave(fh("search?q="+encodeURIComponent(q))).then(function(r){
         if(!r||!r.result)return;
-        $("bs-lista").innerHTML=ordenar(r.result).slice(0,10).map(function(x){
-          return '<option value="'+esc(x.symbol)+'">'+esc(x.description)+'</option>';}).join("");
+        pintarLista(loc,ordenar(r.result));
       });
     },300);
   });
@@ -61,8 +74,10 @@
   }
   function resolver(q){
     q=q.trim();if(!q)return Promise.resolve(null);
-    var ql=q.toLowerCase();
-    var e=(window.EMPRESAS||[]).filter(function(x){return x.name.toLowerCase()===ql||x.id.toLowerCase()===ql;})[0];
+    var ql=norm(q);
+    if(ALIAS[ql])return Promise.resolve(ALIAS[ql]);
+    var e=(window.EMPRESAS||[]).filter(function(x){return norm(x.name)===ql||norm(x.id)===ql||(x.y&&norm(x.y)===ql)||(x.isin&&norm(x.isin)===ql);})[0];
+    if(e&&e.tipo==="etf"){abrirETF(e.id);return Promise.resolve(null);}
     if(e)return Promise.resolve(String(e.sym).split(":")[1]||e.id);
     if(/^[A-Za-z0-9.\-]{1,10}$/.test(q)&&q===q.toUpperCase())return Promise.resolve(q);
     if(!clave())return Promise.resolve(q.toUpperCase());
@@ -72,6 +87,11 @@
       var exacto=l.filter(function(x){return x.symbol.toUpperCase()===q.toUpperCase();})[0];
       return (exacto||l[0]||r.result[0]).symbol;
     });
+  }
+  // Los ETF europeos no están en Finnhub: se abren en el simulador, que tiene su historia y su ficha.
+  function abrirETF(id){
+    $("bs-msg").textContent="";location.hash="#simulador";
+    setTimeout(function(){var b=document.querySelector('#chips button[data-id="'+id+'"]');if(b)b.click();window.scrollTo(0,0);},50);
   }
   $("bs-form").addEventListener("submit",function(ev){
     ev.preventDefault();
