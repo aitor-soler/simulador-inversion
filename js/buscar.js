@@ -229,6 +229,36 @@
     resultados(x.res,x.cal,curM);
     bot(sym,x.bot);
     noticias(x.not,sym,pf);
+    porque(sym,q,x.not,pf);
+  }
+
+  // ---------- ¿Por qué se mueve hoy? ----------
+  // Si sube o baja mucho, enseña los titulares del día que hablan de ella: los que guarda el bot (bot/web/porque.json)
+  // o, si no, los de Finnhub de las últimas 30 horas.
+  var PORQUE=null,porqueT=0;
+  function cargarPorque(){
+    if(PORQUE&&Date.now()-porqueT<5*60*1000)return Promise.resolve(PORQUE);
+    return fetch("bot/web/porque.json?v="+Math.floor(Date.now()/300000),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
+      .then(function(d){PORQUE=d;porqueT=Date.now();return d;}).catch(function(){return null;});
+  }
+  function porque(sym,q,n,pf){
+    var box=$("bs-porque");if(!box)return;
+    var dp=q&&q.dp;
+    if(dp==null||Math.abs(dp)<2){box.hidden=true;box.innerHTML="";return;}
+    cargarPorque().then(function(d){
+      if(actual!==sym)return;
+      var l=[],m=d&&d.m&&d.m[sym];
+      if(m)l=m.n.map(function(x){return {t:x[0],f:x[1],u:x[2],h:x[3]};});
+      else if(n&&n.length){
+        var hace=Date.now()/1000-30*3600,base=sym.split(".")[0],nom=pf&&pf.name?pf.name.split(/\s+/)[0].replace(/[^A-Za-z0-9]/g,""):"";
+        var re=new RegExp("\\b("+base.replace(/[^A-Za-z0-9]/g,"")+(nom.length>2?"|"+nom:"")+")\\b","i");
+        l=n.filter(function(x){return x.datetime>hace&&re.test(x.headline||"");}).slice(0,3).map(function(x){return {t:x.headline,f:x.source,u:x.url,h:x.datetime};});
+      }
+      var sube=dp>0,h='<b>'+(sube?"📈 ¿Por qué sube hoy un ":"📉 ¿Por qué baja hoy un ")+pc(Math.abs(dp)).replace(/^\+/,"")+'?</b>';
+      if(l.length)h+='<ul>'+l.map(function(x){return '<li><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a> <span class="small muted">'+esc(x.f)+(x.h?' · '+new Date(x.h*1000).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):'')+'</span></li>';}).join("")+'</ul><p class="small muted">Titulares del día que hablan de esta empresa (en inglés, tal cual los publica cada medio).</p>';
+      else h+='<p class="small muted">No hay titulares de hoy que hablen de ella. A veces se mueve sola porque se mueve su sector o el mercado entero.</p>';
+      box.className="bs-porque "+(sube?"sube":"baja");box.innerHTML=h;box.hidden=false;
+    });
   }
 
   function numeros(pf,m,cur,mezcla){

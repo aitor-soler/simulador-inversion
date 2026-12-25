@@ -4,7 +4,7 @@
   "use strict";
   var caja=document.getElementById("mp-mapa");if(!caja)return;
   var $=function(id){return document.getElementById(id);};
-  var BASE=null,AHORA=null,ultimoAncho=0;
+  var BASE=null,AHORA=null,PORQUE=null,ultimoAncho=0;
 
   function num(x,d){return x.toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});}
   function pc(x){return (x>0?"+":x<0?"−":"")+num(Math.abs(x),2)+" %";}
@@ -82,7 +82,8 @@
     var e=caja._emp[b.dataset.s],r=caja.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
     var nom=(window.EMPRESAS||[]).filter(function(d){return d.id===e.s;})[0];
     tip.innerHTML='<b>'+(nom?nom.name+' · ':'')+e.s+'</b><span class="muted">'+e.sec+'</span>'+
-      '<span>'+num(e.c,2)+' $ <b class="'+(e.dp>0?"up":e.dp<0?"down":"")+'">'+pc(e.dp)+'</b></span><span class="muted">Vale '+bill(e.v)+'</span>';
+      '<span>'+num(e.c,2)+' $ <b class="'+(e.dp>0?"up":e.dp<0?"down":"")+'">'+pc(e.dp)+'</b></span><span class="muted">Vale '+bill(e.v)+'</span>'+
+      (PORQUE&&PORQUE.m&&PORQUE.m[e.s]?'<span class="mp-porque">📰 '+PORQUE.m[e.s].n[0][0].replace(/[&<>]/g,"")+'</span>':'');
     tip.hidden=false;
     var tw=tip.offsetWidth,th=tip.offsetHeight;
     tip.style.left=Math.min(r.width-tw-4,x+14)+"px";tip.style.top=(y+th+20>r.height?y-th-12:y+14)+"px";
@@ -94,9 +95,10 @@
     var v=Math.floor(Date.now()/300000);
     Promise.all([
       BASE?null:fetch("bot/web/mapa.json?v="+Math.floor(Date.now()/36e5),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-      fetch("bot/web/ahora.json?v="+v,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+      fetch("bot/web/ahora.json?v="+v,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+      fetch("bot/web/porque.json?v="+v,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
     ]).then(function(r){
-      if(r[0])BASE=r[0];if(r[1])AHORA=r[1];
+      if(r[0])BASE=r[0];if(r[1])AHORA=r[1];if(r[2])PORQUE=r[2];
       if(!BASE||!AHORA){$("mp-info").textContent="No se ha podido cargar el mapa ahora mismo.";return;}
       pintar();
     });

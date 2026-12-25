@@ -296,3 +296,12 @@ button.cinta-it:hover{background:var(--surface-2)}
 .rx-b i{display:block;height:100%;border-radius:5px;background:var(--accent);transform-origin:left;animation:vs-barra .8s cubic-bezier(.3,0,.2,1) both}
 .rx-v{font-family:var(--mono);font-size:.8rem;text-align:right;color:var(--muted)}
 @media (max-width:860px){.rx-grid{grid-template-columns:1fr}}
+
+/* ---------- ¿Por qué se mueve hoy? ---------- */
+.bs-porque{margin:12px 0 4px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2)}
+.bs-porque.sube{border-color:color-mix(in srgb,var(--up) 45%,var(--line));background:var(--up-soft)}
+.bs-porque.baja{border-color:color-mix(in srgb,var(--down) 45%,var(--line));background:var(--down-soft)}
+.bs-porque ul{margin:8px 0 4px;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.bs-porque a{color:var(--ink);font-weight:500}
+.bs-porque p{margin:4px 0 0}
+.mp-tip .mp-porque{font-size:.76rem;max-width:230px;margin-top:3px;padding-top:4px;border-top:1px solid var(--line)}
