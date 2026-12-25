@@ -1,4 +1,4 @@
-// Generado automáticamente por bot/actualizar_web.py el 2026-12-24 con datos de Yahoo Finance.
+// Generado automáticamente por bot/actualizar_web.py el 2026-12-25 con datos de Yahoo Finance.
 // No lo edites a mano: se sobrescribe cada día de bolsa.
 // back: % acumulado a 1, 2, 3, 5 y 10 años. yrs: % de cada año desde y0 (2016 si no se indica) hasta 2025. dd: peor caída desde el máximo. Todo con dividendos.
 window.EMPRESAS=[
