@@ -286,3 +286,13 @@ button.cinta-it:hover{background:var(--surface-2)}
 .fu-notas{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-direction:column;gap:8px}
 .fu-notas li{padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:.92rem}
 .fu-tabla tr.fu-marca td{background:var(--accent-soft)}
+
+/* ---------- Radiografía ---------- */
+.rx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:6px 0 18px}
+.rx-barras{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
+.rx-barras li{display:grid;grid-template-columns:minmax(80px,40%) 1fr 3.6em;gap:8px;align-items:center;font-size:.88rem}
+.rx-et{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-b{height:9px;border-radius:5px;background:var(--line);overflow:hidden}
+.rx-b i{display:block;height:100%;border-radius:5px;background:var(--accent);transform-origin:left;animation:vs-barra .8s cubic-bezier(.3,0,.2,1) both}
+.rx-v{font-family:var(--mono);font-size:.8rem;text-align:right;color:var(--muted)}
+@media (max-width:860px){.rx-grid{grid-template-columns:1fr}}

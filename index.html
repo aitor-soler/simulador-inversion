@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f4f6f5">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/logo.svg">
-<script src="js/tema.js?v=202612251301"></script>
-<script src="js/vida.js?v=202612251301"></script>
-<script src="js/nube.js?v=202612251301"></script>
+<script src="js/tema.js?v=202612251302"></script>
+<script src="js/vida.js?v=202612251302"></script>
+<script src="js/nube.js?v=202612251302"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=202612251301">
-<link rel="stylesheet" href="css/app.css?v=202612251301">
-<link rel="stylesheet" href="css/vida.css?v=202612251301">
+<link rel="stylesheet" href="css/estilos.css?v=202612251302">
+<link rel="stylesheet" href="css/app.css?v=202612251302">
+<link rel="stylesheet" href="css/vida.css?v=202612251302">
 </head>
 <body>
 <header class="topbar">
@@ -426,6 +426,11 @@
     <p class="small" id="p-msg" aria-live="polite"></p>
   </section>
 
+  <section class="panel" id="p-rx" aria-labelledby="rx-t">
+    <h2 id="rx-t">Radiografía de tu cartera</h2>
+    <div id="rx-cuerpo"><div class="esq" aria-hidden="true"><i></i><i></i><i></i></div></div>
+  </section>
+
   <section class="panel" id="p-indice">
     <h2>Tu cartera contra el S&amp;P 500</h2>
     <p class="small muted">¿Te compensa elegir empresas? Aquí se compara lo que tienes con lo que tendrías si cada vez que compraste o vendiste hubieras metido o sacado <b>el mismo dinero, el mismo día, en el S&amp;P 500</b> (el fondo SPY), con las mismas comisiones.</p>
@@ -626,28 +631,29 @@
 <script src="bot/web/empresas.js"></script>
 <script>(function(){var f=(window.EMPRESAS||[]).map(function(e){return e.dato||"";}).sort().pop();if(f){var p=f.split("-");document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sello-datos");if(s)s.textContent="Datos de las empresas del "+p[2]+"/"+p[1]+"/"+p[0]+" (Yahoo Finance, se actualizan solos cada día de bolsa)";});}})();</script>
 <script src="bot/web/precios.js"></script>
-<script src="js/graf.js?v=202612251301"></script>
-<script src="js/cotiza.js?v=202612251301"></script>
-<script src="js/grafico-directo.js?v=202612251301"></script>
-<script src="js/simulador.js?v=202612251301"></script>
-<script src="js/cartera.js?v=202612251301"></script>
+<script src="js/graf.js?v=202612251302"></script>
+<script src="js/cotiza.js?v=202612251302"></script>
+<script src="js/grafico-directo.js?v=202612251302"></script>
+<script src="js/simulador.js?v=202612251302"></script>
+<script src="js/cartera.js?v=202612251302"></script>
 <script src="bot/web/mercado.js"></script>
-<script src="js/mercado.js?v=202612251301"></script>
-<script src="js/inversiones.js?v=202612251301"></script>
-<script src="js/compras.js?v=202612251301"></script>
-<script src="js/plan.js?v=202612251301"></script>
-<script src="js/futuro.js?v=202612251301"></script>
-<script src="js/bot.js?v=202612251301"></script>
-<script src="js/buscar.js?v=202612251301"></script>
-<script src="js/seguimiento.js?v=202612251301"></script>
-<script src="js/indice.js?v=202612251301"></script>
-<script src="js/calendario.js?v=202612251301"></script>
-<script src="js/inicio.js?v=202612251301"></script>
-<script src="js/cinta.js?v=202612251301"></script>
-<script src="js/mapa.js?v=202612251301"></script>
-<script src="js/glosario.js?v=202612251301"></script>
-<script src="js/demo-datos.js?v=202612251301"></script>
-<script src="js/portada.js?v=202612251301"></script>
-<script src="js/pestanas.js?v=202612251301"></script>
+<script src="js/mercado.js?v=202612251302"></script>
+<script src="js/inversiones.js?v=202612251302"></script>
+<script src="js/compras.js?v=202612251302"></script>
+<script src="js/radiografia.js?v=202612251302"></script>
+<script src="js/plan.js?v=202612251302"></script>
+<script src="js/futuro.js?v=202612251302"></script>
+<script src="js/bot.js?v=202612251302"></script>
+<script src="js/buscar.js?v=202612251302"></script>
+<script src="js/seguimiento.js?v=202612251302"></script>
+<script src="js/indice.js?v=202612251302"></script>
+<script src="js/calendario.js?v=202612251302"></script>
+<script src="js/inicio.js?v=202612251302"></script>
+<script src="js/cinta.js?v=202612251302"></script>
+<script src="js/mapa.js?v=202612251302"></script>
+<script src="js/glosario.js?v=202612251302"></script>
+<script src="js/demo-datos.js?v=202612251302"></script>
+<script src="js/portada.js?v=202612251302"></script>
+<script src="js/pestanas.js?v=202612251302"></script>
 </body>
 </html>
