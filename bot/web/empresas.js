@@ -2,7 +2,7 @@
 // No lo edites a mano: se sobrescribe cada día de bolsa.
 // back: % acumulado a 1, 2, 3, 5 y 10 años. yrs: % de cada año desde y0 (2016 si no se indica) hasta 2025. dd: peor caída desde el máximo. Todo con dividendos.
 window.EMPRESAS=[
-  {"id":"NVDA","ytd":-23.65,"sym":"NASDAQ:NVDA","name":"Nvidia","back":[-23.65,6.06,187.69,385.07,5316.73],"dd":-87.2,"ddNote":"desde 1999","yrs":[226.96,81.99,-30.82,76.94,122.3,125.48,-50.26,239.02,171.25,38.92],"dato":"2026-12-24"},
+  {"id":"NVDA","ytd":-23.65,"sym":"NASDAQ:NVDA","name":"Nvidia","back":[-23.65,6.06,187.69,385.07,5316.72],"dd":-87.2,"ddNote":"desde 1999","yrs":[226.96,81.99,-30.82,76.94,122.3,125.48,-50.26,239.02,171.25,38.92],"dato":"2026-12-24"},
   {"id":"ANT","ytd":null,"sym":"NASDAQ:ANT","name":"Anthropic","back":null,"dd":-24.42,"ddNote":"desde 2026","y0":2026,"yrs":[],"salida":{"fecha":"19/11/2026","precio":83,"apertura":111.5,"fuente":"CNN, CNBC y Yahoo Finanzas, 19/11/2026"},"dato":"2026-12-24"},
   {"id":"SONY","ytd":20.18,"sym":"NYSE:SONY","name":"Sony","back":[20.18,21.01,37.16,21.64,362.43],"dd":-89.71,"ddNote":"desde 1973","yrs":[27.54,59.3,5.08,41.06,37.32,17.24,-19.37,9.99,13.35,0.69],"dato":"2026-12-24"},
   {"id":"AAPL","ytd":31.18,"sym":"NASDAQ:AAPL","name":"Apple","back":[31.18,43.92,93.47,114.21,993.86],"dd":-75.79,"ddNote":"desde 1984","yrs":[44.67,32.08,-1.31,59.94,78.81,36.98,-10.18,23.27,34.43,9.71],"dato":"2026-12-24"},
