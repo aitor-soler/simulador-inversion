@@ -256,12 +256,12 @@ F_AHORA = os.path.join(AQUI, "web", "ahora.json")
 
 
 def etfs_web():
-    """Símbolos de Yahoo de los ETF de la web (bot/web/empresas.js), para tener también su precio."""
+    """Símbolos de Yahoo de los ETF de la web (bot/web/empresas.js) y de los índices, para tener también su precio."""
     try:
         with open(os.path.join(AQUI, "web", "empresas.js"), encoding="utf-8") as f:
             txt = f.read()
         lista = json.loads(txt[txt.index("["):txt.rindex("]") + 1])
-        return [e["y"] for e in lista if e.get("y")]
+        return [e["y"] for e in lista if e.get("y")] + ["QQQ", "DIA", "IWM"]   # y los índices que se buscan por nombre
     except Exception:
         return []
 
