@@ -200,9 +200,11 @@
     $("bs-msg").textContent=msg;
 
     // Cabecera
-    $("bs-nombre").textContent=pf?pf.name:(loc.e?loc.e.name:sym);
-    $("bs-sub").textContent=[sym,pf&&pf.exchange,pf&&pf.finnhubIndustry,pf&&pf.country].filter(Boolean).join(" · ");
-    if(pf&&pf.logo){$("bs-logo").src=pf.logo;$("bs-logo").hidden=false;$("bs-logo2").hidden=true;}
+    var ix=IDX[sym];
+    $("bs-nombre").textContent=ix?ix.nombre:pf&&pf.name?pf.name:(loc.e?loc.e.name:sym);
+    $("bs-sub").textContent=ix?ix.sub:[sym,pf&&pf.exchange,pf&&pf.finnhubIndustry,pf&&pf.country].filter(Boolean).join(" · ");
+    if(pf&&pf.logo&&!ix){$("bs-logo").src=pf.logo;$("bs-logo").hidden=false;$("bs-logo2").hidden=true;}
+    dentroIndice(sym);
     if(q){
       $("bs-p").textContent=mon(q.c,curQ);
       $("bs-dp").innerHTML='<span class="'+cls(q.d)+'">'+(q.d>0?"+":"")+num(q.d)+" ("+pc(q.dp)+") hoy</span>";
@@ -235,6 +237,47 @@
     noticias(x.not,sym,pf);
     porque(sym,q,x.not,pf);
   }
+
+  // ---------- Índices: qué empresas llevan dentro ----------
+  var IDX={
+    SPY:{nombre:"S&P 500",sub:"Índice de las 500 empresas más grandes de EE. UU. · lo replica el ETF SPY (State Street)",tipo:"sp"},
+    QQQ:{nombre:"Nasdaq 100",sub:"Índice de las 100 mayores empresas del Nasdaq, sobre todo tecnológicas · lo replica el ETF QQQ (Invesco)",tipo:"ndx",etf:"SXRV"},
+    DIA:{nombre:"Dow Jones",sub:"Índice de 30 grandes empresas de EE. UU. · lo replica el ETF DIA (State Street)",tipo:"dow"},
+    IWM:{nombre:"Russell 2000",sub:"Índice de 2.000 empresas pequeñas de EE. UU. · lo replica el ETF IWM (iShares)"}
+  };
+  var NDX="AAPL MSFT NVDA AMZN GOOGL META AVGO TSLA COST NFLX AMD PEP ADBE CSCO TMUS INTC QCOM INTU TXN AMGN AMAT ISRG HON BKNG CMCSA VRTX PANW ADP GILD SBUX MU ADI LRCX REGN KLAC SNPS CDNS PYPL MDLZ CRWD MAR ABNB CTAS ORLY CSX FTNT WDAY ROP NXPI PCAR CHTR MNST ADSK AEP PAYX TTD FAST KDP ROST DASH ODFL EA CPRT VRSK EXC KHC CTSH BKR GEHC XEL LULU IDXX FANG DDOG ON CSGP ZS CDW TTWO BIIB WBD DXCM MCHP LIN PLTR APP AXON MSTR".split(" ");
+  var DOW="AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA PG SHW TRV UNH V VZ WMT".split(" ");
+  var MAPA_IDX=null;
+  function dentroIndice(sym){
+    var ix=IDX[sym],sec=$("bs-sec-dentro");
+    if(!ix||!ix.tipo){sec.hidden=true;return;}
+    var v=Math.floor(Date.now()/300000);
+    (MAPA_IDX?Promise.resolve(MAPA_IDX):Promise.all([
+      fetch("bot/web/mapa.json?v="+Math.floor(Date.now()/36e5)).then(function(r){return r.ok?r.json():null;}),
+      fetch("bot/web/ahora.json?v="+v,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;})
+    ]).then(function(r){return MAPA_IDX=r[0]&&r[1]?r:null;})).catch(function(){return null;}).then(function(r){
+      if(actual!==sym)return;
+      if(!r){sec.hidden=true;return;}
+      var p=r[1].p,l=[],tot=0;
+      r[0].e.forEach(function(e){
+        if(ix.tipo==="ndx"&&NDX.indexOf(e[0])<0)return;if(ix.tipo==="dow"&&DOW.indexOf(e[0])<0)return;
+        var q=p[e[0]];if(!q)return;
+        var peso=ix.tipo==="dow"?q[0]:q[0]*e[2];   // el Dow Jones va por precio, los demás por valor en bolsa
+        l.push({s:e[0],sec:e[1],w:peso,c:q[0],dp:q[1]});tot+=peso;
+      });
+      l.sort(function(a,b){return b.w-a.w;});
+      var nombres={};(window.EMPRESAS||[]).forEach(function(e){nombres[String(e.sym).split(":")[1]||e.id]=e.name;});
+      var top=l.slice(0,15),diez=l.slice(0,10).reduce(function(a,b){return a+b.w;},0)/tot;
+      $("bs-dentro-t").textContent="Qué empresas lleva dentro el "+ix.nombre;
+      $("bs-dentro-sub").textContent="Las 15 que más pesan. Las 10 primeras son el "+num(diez*100,0)+" % del índice."+(ix.tipo==="dow"?" El Dow Jones reparte por precio de la acción, no por tamaño de la empresa.":" Pesos aproximados según el valor en bolsa de cada empresa.");
+      $("bs-dentro").innerHTML='<ul class="rx-barras bs-dentro">'+top.map(function(x){
+        return '<li><button type="button" class="seg-nom" data-abrir="'+esc(x.s)+'">'+(window.LOGO?LOGO(x.s):'')+'<b>'+esc(nombres[x.s]||x.s)+'</b><span class="muted small">'+esc(x.s)+' · '+esc(x.sec)+'</span></button>'+
+          '<span class="rx-b"><i style="width:'+(x.w/top[0].w*100).toFixed(1)+'%"></i></span><span class="rx-v">'+num(x.w/tot*100,1)+' %</span></li>';}).join("")+'</ul>'+
+        (ix.etf?'<p class="small">Para invertir en él desde Europa (por ejemplo en Revolut): <a href="#simulador" data-sim-etf="'+ix.etf+'">ETF Nasdaq 100 (iShares), en euros</a>.</p>':'');
+      sec.hidden=false;
+    });
+  }
+  document.addEventListener("click",function(e){var a=e.target.closest("[data-sim-etf]");if(!a)return;e.preventDefault();abrirETF(a.dataset.simEtf);});
 
   // ---------- ¿Por qué se mueve hoy? ----------
   // Si sube o baja mucho, enseña los titulares del día que hablan de ella: los que guarda el bot (bot/web/porque.json)

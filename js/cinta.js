@@ -5,7 +5,7 @@
   var caja=document.getElementById("cinta");if(!caja)return;
   var GRANDES=["AAPL","MSFT","NVDA","GOOGL","AMZN","META","TSLA","AVGO","NFLX","AMD","JPM","V"];
   var NOMBRES={"SPY":"S&P 500"};
-  (window.EMPRESAS||[]).forEach(function(e){if(e.tipo==="etf")NOMBRES[e.y]=e.name.replace(/ \(.*\)$/,"");});
+  (window.EMPRESAS||[]).forEach(function(e){if(e.tipo==="etf")NOMBRES[e.y]=e.name;});
   var botPos=[];
 
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}

@@ -305,3 +305,8 @@ button.cinta-it:hover{background:var(--surface-2)}
 .bs-porque a{color:var(--ink);font-weight:500}
 .bs-porque p{margin:4px 0 0}
 .mp-tip .mp-porque{font-size:.76rem;max-width:230px;margin-top:3px;padding-top:4px;border-top:1px solid var(--line)}
+
+.bs-dentro li{grid-template-columns:minmax(180px,42%) 1fr 3.6em}
+.bs-dentro .seg-nom{background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
+.bs-dentro .seg-nom b{font-size:.92rem}
+.bs-dentro .seg-nom .small{grid-column:2}

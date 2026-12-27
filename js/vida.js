@@ -13,7 +13,8 @@
     sym=String(sym||"").toUpperCase();if(!sym)return "";
     var base=sym.replace(/[^A-Z0-9.\-]/g,""),ini=base.replace(/\..*$/,"").slice(0,sym==="SPY"?3:2);
     var cls="logo"+(grande?" grande":"");
-    if(sym==="SPY"||sym==="^GSPC")return '<span class="'+cls+' indice" aria-hidden="true">500</span>';
+    var IX={"SPY":"500","^GSPC":"500","QQQ":"100","DIA":"DOW","IWM":"2000"};
+    if(IX[sym])return '<span class="'+cls+' indice" aria-hidden="true">'+IX[sym]+'</span>';
     var etf=(window.EMPRESAS||[]).filter(function(e){return e.tipo==="etf"&&(e.id===sym||e.y===sym);})[0];
     if(etf)return '<span class="'+cls+' indice" aria-hidden="true">ETF</span>';
     var k=malos[base]||0;
