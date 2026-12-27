@@ -43,13 +43,17 @@
 
   // ---------- Buscador ----------
   // Nombres que la gente escribe para el índice y las empresas/fondos de la propia web (salen aunque no haya clave).
-  var ALIAS={"s&p 500":"SPY","s&p500":"SPY","s&p":"SPY","sp500":"SPY","sp 500":"SPY","standard and poor's":"SPY","standard & poor's 500":"SPY"};
+  var ALIAS={"s&p 500":"SPY","s&p500":"SPY","s&p":"SPY","sp500":"SPY","sp 500":"SPY","standard and poor's":"SPY","standard & poor's 500":"SPY",
+    "nasdaq 100":"QQQ","nasdaq100":"QQQ","nasdaq-100":"QQQ","ndx":"QQQ","indice nasdaq":"QQQ","dow jones":"DIA","dow":"DIA","russell 2000":"IWM"};
+  // Índices que no son una empresa: salen primero al escribir su nombre (los replica un ETF de EE. UU.).
+  var INDICES=[{k:"nasdaq",symbol:"QQQ",description:"Índice Nasdaq 100 (lo replica el ETF QQQ)"},{k:"dow",symbol:"DIA",description:"Índice Dow Jones (lo replica el ETF DIA)"},{k:"russell",symbol:"IWM",description:"Índice Russell 2000, empresas pequeñas (ETF IWM)"}];
   function norm(t){return String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();}
   function locales(q){
     var n=norm(q);if(!n)return [];
     var l=(window.EMPRESAS||[]).filter(function(x){return norm(x.name).indexOf(n)>-1||norm(x.id).indexOf(n)===0||(x.y&&norm(x.y).indexOf(n)===0)||(x.isin&&norm(x.isin).indexOf(n)===0);});
     if(Object.keys(ALIAS).some(function(k){return k.indexOf(n)===0||n.indexOf(k)===0;}))l=(window.EMPRESAS||[]).filter(function(x){return x.id==="SPY";}).concat(l.filter(function(x){return x.id!=="SPY";}));
-    return l.slice(0,6).map(function(x){return {symbol:x.tipo==="etf"?x.name:(String(x.sym).split(":")[1]||x.id),description:x.tipo==="etf"?"Fondo indexado (ETF) · "+x.isin:x.name};});
+    var idx=INDICES.filter(function(x){return x.k.indexOf(n)===0||n.indexOf(x.k)===0;}).map(function(x){return {symbol:x.symbol,description:x.description};});
+    return idx.concat(l.slice(0,6).map(function(x){return {symbol:x.tipo==="etf"?x.name:(String(x.sym).split(":")[1]||x.id),description:x.tipo==="etf"?"Fondo indexado (ETF) · "+x.isin:x.name};}));
   }
   function pintarLista(loc,fuera){
     var vistos={},h=loc.concat(fuera||[]).filter(function(x){if(vistos[x.symbol])return false;vistos[x.symbol]=1;return true;}).slice(0,10);
