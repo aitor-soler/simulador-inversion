@@ -11,6 +11,7 @@
     VWCE:{paises:{"EE. UU.":60.33,"Japón":6.04,"Taiwán":3.53,"Reino Unido":3.32,"Canadá":2.88,"Francia":2.14,"Alemania":2.09,"Suiza":2.00,"Otros":15.67},usa:"sp",
       extra:[{s:"TSM",nombre:"TSMC",pais:"Taiwán",sector:"Tecnología",w:1.78}]},
     SXR8:{paises:{"EE. UU.":100},usa:"sp"},
+    VUAA:{paises:{"EE. UU.":100},usa:"sp"},
     SXRV:{paises:{"EE. UU.":100},usa:"ndx"},
     IS3N:{paises:{"Taiwán":28.63,"Corea del Sur":20.55,"China":16.30,"India":11.75,"Otros":22.77},sectores:{"Tecnología":43.86}}
   };
