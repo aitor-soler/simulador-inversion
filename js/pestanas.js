@@ -10,7 +10,7 @@
   var anterior=null;
   function mostrar(){
     var v=location.hash.replace("#",""),marca=v;
-    if(v==="bot-ia")v="bot";                       // el Bot IA usa la misma vista que el bot de reglas
+    if(v==="bot-ia"||v==="bot-consenso")v=marca="bot";   // los tres bots usan la misma vista
     if(v==="mercado"){                             // «Todas las empresas» está dentro de Buscar
       v=marca="buscar";$("bs-res").hidden=true;$("bs-ver-todas").hidden=true;
       setTimeout(function(){var m=$("bs-mercado");if(m)m.scrollIntoView({block:"start"});},0);

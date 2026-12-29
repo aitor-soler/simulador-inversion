@@ -3,8 +3,11 @@
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id);};
-  var D=null,P=null,OTRO=null,directo={},cargado=null;
-  function esIA(){return location.hash==="#bot-ia";}
+  var D=null,P=null,R=null,OTRO=null,TODOS={},directo={},cargado=null;
+  var ARCH={reglas:"bot/datos.json",ia:"bot/datos_ia.json",consenso:"bot/datos_consenso.json"};
+  var TITULO={reglas:"Bot de reglas",ia:"Bot IA",consenso:"Consenso"};
+  function cual(){return location.hash==="#bot-ia"?"ia":location.hash==="#bot-consenso"?"consenso":"reglas";}
+  function esIA(){return cual()!=="reglas";}   // el IA y el Consenso no tienen las secciones de lo que aprende el de reglas
   var NOMBRES={};
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
   function usd(x){return x===null||x===undefined||isNaN(x)?"—":x.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"})+" $";}
@@ -28,18 +31,20 @@
   function cargar(){
     var e=$("bt-estado");e.textContent="Cargando…";
     var t=Date.now();
+    var yo=cual(),otros=Object.keys(ARCH).filter(function(k){return k!==yo;});
+    var leer=function(f){return fetch(f+"?v="+t,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
     Promise.all([
-      fetch((esIA()?"bot/datos_ia.json":"bot/datos.json")+"?v="+t,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
-      fetch("bot/prueba.json?v="+t,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
-      fetch((esIA()?"bot/datos.json":"bot/datos_ia.json")+"?v="+t,{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
-    ]).then(function(x){D=x[0];P=x[1];OTRO=x[2];
+      fetch(ARCH[yo]+"?v="+t,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();}),
+      leer("bot/prueba.json"),leer(ARCH[otros[0]]),leer(ARCH[otros[1]]),leer("bot/robustez.json")
+    ]).then(function(x){D=x[0];P=x[1];R=x[4];TODOS={};TODOS[yo]=x[0];TODOS[otros[0]]=x[2];TODOS[otros[1]]=x[3];
+      OTRO=TODOS.reglas&&yo!=="reglas"?TODOS.reglas:TODOS.ia;
       Object.keys(D.resumen_reglas||{}).forEach(function(k){NOMBRES[k]=D.resumen_reglas[k].nombre;});
       if(OTRO)Object.keys(OTRO.resumen_reglas||{}).forEach(function(k){NOMBRES[k]=OTRO.resumen_reglas[k].nombre;});
       NOMBRES.modelo_ia="Modelo de IA";
       cabecera();pintar();if(!esIA())prueba();duelo();if(clave()&&!Object.keys(directo).length)enDirecto();})
     .catch(function(){
       D=null;cabecera();
-      if(esIA()){e.innerHTML="El Bot IA empieza a operar en la próxima vuelta con la bolsa abierta. Vuelve en un rato.";return;}
+      if(esIA()){e.innerHTML="El "+(cual()==="ia"?"Bot IA":"bot del Consenso")+" empieza a operar en la próxima vuelta con la bolsa abierta. Vuelve en un rato.";return;}
       e.innerHTML=location.protocol==="file:"?"El bot solo se puede ver en la web publicada (aitor-soler.github.io/simulador-inversion), no abriendo el archivo en el PC.":"No se han podido cargar los datos del bot. Prueba con Actualizar.";
     });
   }
@@ -54,32 +59,37 @@
 
   // Cambia los textos y secciones entre el bot de reglas y el Bot IA
   function cabecera(){
-    var ia=esIA();
-    $("bt-titulo").textContent=ia?"Bot IA: elige con inteligencia artificial":"Tu bot de inversión ficticia (reglas)";
-    $("bt-intro-ia").hidden=!ia;$("bt-intro-reglas").hidden=ia;
+    var ia=esIA(),c=cual();
+    $("bt-titulo").textContent=c==="ia"?"Bot IA: elige con inteligencia artificial":c==="consenso"?"Bot del Consenso: solo cuando los dos están de acuerdo":"Tu bot de inversión ficticia (reglas)";
+    $("bt-intro-ia").hidden=c!=="ia";$("bt-intro-consenso").hidden=c!=="consenso";$("bt-intro-reglas").hidden=ia;
     [].forEach.call(document.querySelectorAll("#v-bot .solo-reglas"),function(x){x.hidden=ia;});
-    $("bt-tab-ia").setAttribute("aria-selected",ia);$("bt-tab-reglas").setAttribute("aria-selected",!ia);
+    $("bt-tab-ia").setAttribute("aria-selected",c==="ia");$("bt-tab-consenso").setAttribute("aria-selected",c==="consenso");$("bt-tab-reglas").setAttribute("aria-selected",c==="reglas");
   }
-  // Los dos bots frente a frente desde que empezó el Bot IA (mismo dinero, mismos días)
+  // Los bots frente a frente desde que empezó el más nuevo de los que ya tienen cierres (mismo dinero, mismos días)
   function duelo(){
-    var box=$("bt-duelo"),R=esIA()?OTRO:D,I=esIA()?D:OTRO;
-    if(!R||!I||!I.curva||!I.curva.length){box.hidden=!esIA()&&!!I;if(!box.hidden)box.innerHTML='<b>Duelo:</b> el Bot IA empieza a operar con la bolsa abierta; desde ese día verás aquí a los dos frente a frente.';return;}
-    var f0=I.comparar_desde?I.comparar_desde.fecha:I.curva[0][0];
-    var r0=R.curva.filter(function(c){return c[0]<=f0;}).slice(-1)[0]||R.curva[0],r1=R.curva[R.curva.length-1];
-    var i0=I.comparar_desde?I.comparar_desde.valor:I.curva[0][1],i1=I.curva[I.curva.length-1];
-    var vr=r1[1]/r0[1]-1,vi=i1[1]/i0-1,vs=i1[2]/(I.comparar_desde?I.comparar_desde.valor:I.curva[0][2])-1;
-    var gana=Math.abs(vr-vi)<0.0005?"van empatados":(vr>vi?"gana el de <b>reglas</b>":"gana el <b>Bot IA</b>");
-    box.hidden=false;
-    var top=Math.max(Math.abs(vr),Math.abs(vi),Math.abs(vs),0.005),empate=Math.abs(vr-vi)<0.0005;
-    function lado(nom,v,cl,gana,href){
-      return '<a class="vs-lado '+cl+(gana?' gana':'')+'" href="'+href+'">'+(gana?'<span class="vs-corona">Va ganando</span>':'')+
-        '<span class="vs-et">'+nom+'</span><b class="vs-num '+cls(v)+'">'+pc(v)+'</b>'+
-        '<span class="vs-barra"><i class="'+(v>=0?"pos":"neg")+'" style="width:'+Math.max(3,Math.abs(v)/top*100).toFixed(1)+'%"></i></span>'+
-        '<span class="small muted">'+(v>=vs?'le gana':'pierde')+' al S&amp;P 500 por '+pc(Math.abs(v-vs)).replace(/^[+−-]/,"")+'</span></a>';
+    var box=$("bt-duelo"),orden=["reglas","ia","consenso"],con=orden.filter(function(k){return TODOS[k]&&TODOS[k].curva&&TODOS[k].curva.length;});
+    if(con.length<2){box.hidden=false;box.innerHTML='<b>Duelo:</b> cuando los bots lleven al menos un cierre cada uno, verás aquí a todos frente a frente.';return;}
+    // Desde el día en que empezó el último de ellos
+    var f0=con.map(function(k){var d=TODOS[k];return d.comparar_desde?d.comparar_desde.fecha:d.curva[0][0];}).sort().pop();
+    function desde(d){var c=d.curva,a=c.filter(function(x){return x[0]<=f0;}).slice(-1)[0]||c[0],b=c[c.length-1];
+      if(d.comparar_desde&&d.comparar_desde.fecha===f0)a=[f0,d.comparar_desde.valor,d.comparar_desde.valor];
+      return {v:b[1]/a[1]-1,s:b[2]/a[2]-1,fin:b[0]};}
+    var res=con.map(function(k){var r=desde(TODOS[k]);r.k=k;return r;});
+    var ref=res.filter(function(r){return r.k===con[con.length-1];})[0],vs=ref.s,fin=ref.fin;
+    var mejor=res.slice().sort(function(a,b){return b.v-a.v;})[0],empate=res.filter(function(r){return Math.abs(r.v-mejor.v)<0.0005;}).length>1;
+    var top=Math.max.apply(null,res.map(function(r){return Math.abs(r.v);}).concat([Math.abs(vs),0.005]));
+    function lado(r){
+      var gana=!empate&&r===mejor,href=r.k==="reglas"?"#bot":"#bot-"+r.k;
+      return '<a class="vs-lado '+r.k+(gana?' gana':'')+(r.k===cual()?' actual':'')+'" href="'+href+'">'+(gana?'<span class="vs-corona">Va ganando</span>':'')+
+        '<span class="vs-et">'+TITULO[r.k]+'</span><b class="vs-num '+cls(r.v)+'">'+pc(r.v)+'</b>'+
+        '<span class="vs-barra"><i class="'+(r.v>=0?"pos":"neg")+'" style="width:'+Math.max(3,Math.abs(r.v)/top*100).toFixed(1)+'%"></i></span>'+
+        '<span class="small muted">'+(r.v>=vs?'le gana':'pierde')+' al S&amp;P 500 por '+pc(Math.abs(r.v-vs)).replace(/^[+−-]/,"")+'</span></a>';
     }
-    box.innerHTML='<div class="vs-cab"><b>Duelo</b><span class="small muted">desde el '+fecha(f0)+' · cierre del '+fecha(i1[0])+'</span></div>'+
-      '<div class="vs">'+lado("Bot de reglas",vr,"reglas",!empate&&vr>vi,"#bot")+'<span class="vs-x" aria-hidden="true">VS</span>'+lado("Bot IA",vi,"ia",!empate&&vi>vr,"#bot-ia")+'</div>'+
-      '<p class="small muted vs-pie">S&amp;P 500 en el mismo tiempo: <b class="'+cls(vs)+'">'+pc(vs)+'</b>'+(empate?' · van empatados':'')+'. Hace falta esperar meses para saber cuál es mejor de verdad.</p>';
+    box.hidden=false;
+    box.innerHTML='<div class="vs-cab"><b>Duelo</b><span class="small muted">desde el '+fecha(f0)+' · cierre del '+fecha(fin)+'</span></div>'+
+      '<div class="vs vs'+res.length+'">'+res.map(lado).join('<span class="vs-x" aria-hidden="true">VS</span>')+'</div>'+
+      '<p class="small muted vs-pie">S&amp;P 500 en el mismo tiempo: <b class="'+cls(vs)+'">'+pc(vs)+'</b>'+(empate?' · van empatados':'')+'.'+
+      (orden.filter(function(k){return con.indexOf(k)<0&&TODOS[k];}).map(function(k){return ' El '+TITULO[k]+' entrará en el duelo tras su primer cierre.';}).join(""))+' Hace falta esperar meses para saber cuál es mejor de verdad.</p>';
   }
   function pintar(){
     $("bt-capital").textContent=usd0(D.capital);
@@ -110,7 +120,7 @@
     if(c.length<2){g.innerHTML='<p class="small muted">La gráfica aparece cuando el bot lleve al menos dos días repasando el cierre.</p>';return;}
     var fin=String(c[c.length-1][0]).indexOf("ahora")>-1?"ahora":fecha(c[c.length-1][0]);
     GRAF.lineas(g,{filas:c,base:cap,
-      series:[{k:1,clase:"g-bot",nombre:esIA()?"Bot IA":"Bot",area:true},{k:2,clase:"g-spy",nombre:"S&amp;P 500"},{k:3,clase:"g-ig",nombre:"Tus empresas"}],
+      series:[{k:1,clase:"g-bot",nombre:TITULO[cual()],area:true},{k:2,clase:"g-spy",nombre:"S&amp;P 500"},{k:3,clase:"g-ig",nombre:"Tus empresas"}],
       fecha:function(f){return String(f).indexOf("ahora")>-1?"Ahora":fecha(f);},valor:usd,
       pie:'<div class="bt-ejes small muted"><span>'+fecha(c[0][0])+'</span><span>línea de puntos: '+usd0(cap)+', el punto de partida</span><span>'+fin+'</span></div>'});
     var u=c[c.length-1];
@@ -269,6 +279,7 @@
     $("pr-facts").innerHTML=hecho("Bot",f.bot,"bot")+hecho("S&amp;P 500",f.spy,"spy")+hecho("Tus empresas a partes iguales",f.iguales,"iguales")+
       '<div class="fact"><span>Operaciones</span><b>'+P.operaciones.toLocaleString("es-ES")+'</b><span>'+Math.round(P.ganadoras/P.operaciones*100)+' % con ganancia · de media '+pc(P.media_operacion)+' cada una</span></div>';
     grafico($("pr-grafico"),P.curva,false,cap);
+    rango();
     var ganados=P.anios.filter(function(a){return a.bot>a.spy;}).length;
     $("pr-anios").innerHTML=P.anios.map(function(a,i){
       var parcial=i===0||i===P.anios.length-1;
@@ -284,6 +295,24 @@
         P.variantes.filas.map(function(v){return '<tr'+(v[0]===P.variantes.elegida?' class="fila-fiable"':'')+'><td>'+esc(v[0])+(v[0]===P.variantes.elegida?' <b class="small">← la que usa</b>':'')+'</td><td class="num">'+usd0(v[1])+'</td>'+(v.length>3?'<td class="num '+cls(v[3])+'">'+pc(v[3])+'</td>':'')+'<td class="num down">'+pc(v[2])+'</td></tr>';}).join("")+
         '<tr><td class="small muted" colspan="4">En la misma prueba: S&amp;P 500 '+usd0(f.spy)+(f.todas?' · todas sus empresas a partes iguales '+usd0(f.todas)+' ('+pc(am.todas)+' al año)':'')+'. '+
         (P.variantes.elegida?'El bot usa, de las que ganan al S&amp;P 500 en las dos mitades de la prueba (los primeros 4,5 años y los últimos), la que más gana por cada punto de caída. Ojo: elegir la mejor de varias también tiene algo de suerte.':'Cuanto más se protege el bot contra la suerte y contra jugárselo todo a una carta, menos gana: señal de que lo que ganaba de más era sobre todo suerte.')+'</td></tr></tbody></table></div>':'');
+  }
+
+  // Lo mismo, cambiando un poco los datos: así se ve cuánto es método y cuánto suerte.
+  function rango(){
+    var box=$("pr-rango");if(!box)return;
+    if(!R||!R.pruebas||!R.pruebas.length){box.hidden=true;return;}
+    var v=R.pruebas.map(function(x){return x[1];}).sort(function(a,b){return a-b;}),mn=v[0],mx=v[v.length-1];
+    var med=v.length%2?v[(v.length-1)/2]:(v[v.length/2-1]+v[v.length/2])/2,gana=R.pruebas.filter(function(x){return x[1]>R.spy[0];}).length;
+    var lo=Math.min(mn,R.spy[0],0),hi=Math.max(mx,R.spy[0]),pos=function(x){return ((x-lo)/(hi-lo)*100).toFixed(1)+"%";};
+    box.hidden=false;
+    box.innerHTML='<h3 class="sub">¿Cuánto es método y cuánto suerte?</h3>'+
+      '<p class="small">'+esc(R.explicacion)+' El resultado de 10 años <b>no es un número fijo</b>: sale entre <b class="'+cls(mn)+'">'+pc(mn)+'</b> y <b class="'+cls(mx)+'">'+pc(mx)+'</b> al año, y lo normal (la mediana) es <b>'+pc(med)+'</b>. Le gana al S&amp;P 500 ('+pc(R.spy[0])+' al año) en '+gana+' de '+R.pruebas.length+' pruebas, pero con caídas siempre más fuertes (hasta '+pc(Math.min.apply(null,R.pruebas.map(function(x){return x[2];})))+', contra '+pc(R.spy[1])+').</p>'+
+      '<div class="pr-rango-barra" role="img" aria-label="Rango de resultados de la prueba">'+R.pruebas.map(function(x){return '<i class="'+(x[1]>R.spy[0]?"up":"down")+'" style="left:'+pos(x[1])+'" title="'+esc(x[0])+': '+pc(x[1])+'"></i>';}).join("")+
+        '<span class="pr-spy" style="left:'+pos(R.spy[0])+'"><b>S&amp;P 500</b></span></div>'+
+      '<div class="scroll"><table class="tabla-x tabla-bt"><thead><tr><th>Prueba ('+fecha(R.fecha)+')</th><th>Al año</th><th>Peor caída</th></tr></thead><tbody>'+
+        R.pruebas.map(function(x){return '<tr><td>'+esc(x[0])+'</td><td class="num '+cls(x[1])+'">'+pc(x[1])+'</td><td class="num down">'+pc(x[2])+'</td></tr>';}).join("")+
+        '</tbody></table></div>'+
+      '<p class="small muted">Por qué pasa: el bot gana sobre todo con unas pocas operaciones muy buenas. Si por cambiar un poco los datos no aparecen, el resultado se hunde. Y las empresas que quebraron entre 2017 y hoy no están en la lista, así que todas estas cifras son algo mejores de lo que serían de verdad. Lo realista es esperar algo parecido al S&amp;P 500, con más sustos.</p>';
   }
 
   function enDirecto(){
@@ -305,7 +334,7 @@
   $("bt-recargar").addEventListener("click",function(){directo={};cargar();});
   $("bt-directo").addEventListener("click",function(){directo={};enDirecto();});
   function siVisible(){
-    var h=location.hash;if(h!=="#bot"&&h!=="#bot-ia")return;
+    var h=location.hash;if(h!=="#bot"&&h!=="#bot-ia"&&h!=="#bot-consenso")return;
     if(cargado!==h){cargado=h;directo={};cargar();}
   }
   window.addEventListener("hashchange",siVisible);siVisible();

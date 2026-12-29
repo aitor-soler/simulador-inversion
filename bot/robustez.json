@@ -1,0 +1,12 @@
+{"fecha":"2026-12-29","version":"~1.500 + dejar correr + salud + 20 posiciones",
+ "explicacion":"Misma versión del bot y mismas reglas; solo cambian un poco los datos: la fecha en que empiezan los 10 años o qué empresas hay (quitando un 5 % al azar).",
+ "pruebas":[
+  ["Datos de noviembre (1.493 empresas, desde el 01/12/2016)",0.2137,-0.449],
+  ["Datos de diciembre (1.487 empresas, desde el 28/12/2016)",0.148,-0.477],
+  ["Sin un 5 % de empresas al azar (1)",0.012,-0.665],
+  ["Sin un 5 % de empresas al azar (2)",0.148,-0.414],
+  ["Sin un 5 % de empresas al azar (3)",0.178,-0.493],
+  ["Sin un 5 % de empresas al azar (4)",0.165,-0.466],
+  ["Sin un 5 % de empresas al azar (5)",0.187,-0.434],
+  ["Sin un 5 % de empresas al azar (6)",0.192,-0.513]],
+ "spy":[0.137,-0.337]}

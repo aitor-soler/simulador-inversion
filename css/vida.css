@@ -310,3 +310,15 @@ button.cinta-it:hover{background:var(--surface-2)}
 .bs-dentro .seg-nom{background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;cursor:pointer;text-align:left}
 .bs-dentro .seg-nom b{font-size:.92rem}
 .bs-dentro .seg-nom .small{grid-column:2}
+
+.vs.vs3{grid-template-columns:1fr auto 1fr auto 1fr}
+.vs-lado.actual:not(.gana){border-color:color-mix(in srgb,var(--ink) 30%,var(--line))}
+@media (max-width:760px){.vs.vs3{grid-template-columns:1fr}.vs.vs3 .vs-x{justify-self:center;width:32px;height:32px;font-size:.8rem;margin:-4px 0}}
+
+/* ---------- Rango de la prueba ---------- */
+.pr-rango{margin:18px 0 14px}
+.pr-rango-barra{position:relative;height:46px;margin:14px 8px 18px;border-bottom:2px solid var(--line)}
+.pr-rango-barra i{position:absolute;bottom:-7px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--up);border:2px solid var(--surface)}
+.pr-rango-barra i.down{background:var(--down)}
+.pr-spy{position:absolute;bottom:-2px;height:40px;border-left:2px dashed var(--muted);font-size:.72rem;color:var(--muted)}
+.pr-spy b{position:absolute;top:-4px;left:4px;white-space:nowrap;font-weight:600}

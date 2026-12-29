@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f4f6f5">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/logo.svg">
-<script src="js/tema.js?v=202612271250"></script>
-<script src="js/vida.js?v=202612271250"></script>
-<script src="js/nube.js?v=202612271250"></script>
+<script src="js/tema.js?v=202612291731"></script>
+<script src="js/vida.js?v=202612291731"></script>
+<script src="js/nube.js?v=202612291731"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=202612271250">
-<link rel="stylesheet" href="css/app.css?v=202612271250">
-<link rel="stylesheet" href="css/vida.css?v=202612271250">
+<link rel="stylesheet" href="css/estilos.css?v=202612291731">
+<link rel="stylesheet" href="css/app.css?v=202612291731">
+<link rel="stylesheet" href="css/vida.css?v=202612291731">
 </head>
 <body>
 <header class="topbar">
@@ -31,8 +31,7 @@
     <a href="#inicio">Inicio</a>
     <a href="#buscar">Buscar</a>
     <a href="#compras">Mis inversiones</a>
-    <a href="#bot">Bot</a>
-    <a href="#bot-ia">Bot IA</a>
+    <a href="#bot">Bots</a>
     <a href="#simulador">Simular</a>
     <a href="#glosario">Glosario</a>
   </nav>
@@ -49,7 +48,6 @@
 <dialog class="hoja" id="mas-dlg" aria-label="Más secciones">
   <div class="hoja-cab"><h2>Más</h2><button type="button" class="mini" id="mas-cerrar">Cerrar</button></div>
   <div class="hoja-lista">
-    <a href="#bot-ia"><b>Bot IA</b><span>El bot que elige con inteligencia artificial</span></a>
     <a href="#simulador"><b>Simular</b><span>Una empresa, una mezcla, tu plan o cuánto tendrás</span></a>
     <a href="#glosario"><b>Glosario</b><span>Qué significa cada palabra</span></a>
   </div>
@@ -545,9 +543,10 @@
 
 <div class="view" id="v-bot" hidden>
   <section class="panel">
-    <div class="bt-elige" role="tablist" aria-label="Qué bot ver"><a href="#bot" role="tab" id="bt-tab-reglas">Bot de reglas</a><a href="#bot-ia" role="tab" id="bt-tab-ia">Bot IA</a></div>
+    <div class="bt-elige" role="tablist" aria-label="Qué bot ver"><a href="#bot" role="tab" id="bt-tab-reglas">Bot de reglas</a><a href="#bot-ia" role="tab" id="bt-tab-ia">Bot IA</a><a href="#bot-consenso" role="tab" id="bt-tab-consenso" hidden>Consenso</a></div>
     <div class="cmp-head"><h2 id="bt-titulo">Tu bot de inversión ficticia</h2><button type="button" class="mini" id="bt-recargar">Actualizar</button></div>
     <p class="small muted" id="bt-intro-ia" hidden>Compite con el bot de reglas con sus propios <b>5.000 $</b> de mentira y las mismas ~1.500 empresas. En vez de reglas, usa un <b>modelo de inteligencia artificial</b> (un «gradient boosting»: cientos de árboles de decisión pequeños que se corrigen unos a otros) que ha aprendido de 10 años de historia a predecir cuánto ganará cada acción <b>más que el S&amp;P 500</b> en los 20 días de bolsa siguientes, mirando a la vez unas 26 pistas: fuerza a una semana, 1, 3, 6 y 12 meses, distancia a sus medias y máximos, RSI, volumen, lo que se mueve, su sector y cómo está el mercado entero. Cada hora puntúa todas las empresas y compra las que más espera (hasta 10, como mucho 3 del mismo sector, más dinero cuanto más confía y nada justo antes de resultados). Vende si cae 2,5 veces lo que suele moverse o, a los 20 días, si el modelo ya no la ve clara. Se vuelve a entrenar solo cada mes con los datos nuevos. En la prueba de 10 años ganaba más que el de reglas, pero con caídas mucho más fuertes.</p>
+    <p class="small muted" id="bt-intro-consenso" hidden>El tercero en discordia, también con sus propios <b>5.000 $</b> de mentira. No tiene ideas propias: cada hora mira <b>qué empresas quiere comprar el bot de reglas</b> (con las reglas en las que se fía) y <b>cuáles espera el Bot IA que ganen al S&amp;P 500</b>, y solo compra las que están <b>en las dos listas</b>, empezando por las que mejor nota tienen sumando las dos. Hace menos operaciones, pero cada una tiene dos motivos. Tiene hasta 10 empresas a la vez (como mucho 3 por regla y 3 del mismo sector) y <b>vende como el bot de reglas</b>: con el límite de pérdida de la regla y dejando correr las ganancias. No aprende por su cuenta: usa lo que han aprendido los otros dos.</p>
     <div id="bt-duelo" class="bt-duelo small" hidden></div>
     <p class="small muted" id="bt-intro-reglas">Opera solo, con <span id="bt-capital">5.000 $</span> de mentira, entre unas 1.500 empresas de EE. UU. (las del S&amp;P 500, 400 y 600: grandes, medianas y pequeñas, más las tuyas), sin tocar las de menos de 5 $ o que mueven poco dinero. Ha aprendido de 10 años de historia y sigue aprendiendo cada día: apunta cada señal que ve (caídas, subidas, fuerza a 3, 6 y 12 meses, saltos con mucho volumen como los de unos resultados…) y, cuando se sabe cómo acabó, mira si habría ganado <b>más que el S&amp;P 500</b> esos mismos días. Distingue si el mercado está sano o flojo <b>por dentro</b> (cuántas empresas van bien, no solo el índice) y la tendencia larga de cada empresa. Solo compra con lo que le ha funcionado <b>a largo plazo y también últimamente</b>, tiene hasta 20 empresas a la vez (como mucho 5 por regla y 5 del mismo sector), <b>deja correr las ganancias</b> (al llegar a su objetivo no vende: sigue mientras suba y vende cuando cae desde su máximo) y no compra justo antes de que una empresa presente resultados. Busca compras cada hora y vigila lo que tiene cada 15 minutos.</p>
     <div id="bt-estado" class="small"></div>
@@ -585,6 +584,7 @@
     <div id="pr-grafico" class="bt-graf" role="img"></div>
     <div class="bt-leyenda small"><span><i class="l-bot"></i>Bot</span><span><i class="l-spy"></i>S&amp;P 500</span><span><i class="l-ig"></i>Tus empresas a partes iguales</span></div>
     <div class="scroll"><table class="tabla-x tabla-bt"><thead><tr><th>Año</th><th>Bot</th><th>S&amp;P 500</th><th>Tus empresas</th><th>¿Gana al S&amp;P 500?</th></tr></thead><tbody id="pr-anios"></tbody></table></div>
+    <div class="pr-rango" id="pr-rango" hidden></div>
     <div class="warn small" id="pr-ojo"></div>
   </section>
 </div>
@@ -637,29 +637,29 @@
 <script src="bot/web/empresas.js"></script>
 <script>(function(){var f=(window.EMPRESAS||[]).map(function(e){return e.dato||"";}).sort().pop();if(f){var p=f.split("-");document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sello-datos");if(s)s.textContent="Datos de las empresas del "+p[2]+"/"+p[1]+"/"+p[0]+" (Yahoo Finance, se actualizan solos cada día de bolsa)";});}})();</script>
 <script src="bot/web/precios.js"></script>
-<script src="js/graf.js?v=202612271250"></script>
-<script src="js/cotiza.js?v=202612271250"></script>
-<script src="js/grafico-directo.js?v=202612271250"></script>
-<script src="js/simulador.js?v=202612271250"></script>
-<script src="js/cartera.js?v=202612271250"></script>
+<script src="js/graf.js?v=202612291731"></script>
+<script src="js/cotiza.js?v=202612291731"></script>
+<script src="js/grafico-directo.js?v=202612291731"></script>
+<script src="js/simulador.js?v=202612291731"></script>
+<script src="js/cartera.js?v=202612291731"></script>
 <script src="bot/web/mercado.js"></script>
-<script src="js/mercado.js?v=202612271250"></script>
-<script src="js/inversiones.js?v=202612271250"></script>
-<script src="js/compras.js?v=202612271250"></script>
-<script src="js/radiografia.js?v=202612271250"></script>
-<script src="js/plan.js?v=202612271250"></script>
-<script src="js/futuro.js?v=202612271250"></script>
-<script src="js/bot.js?v=202612271250"></script>
-<script src="js/buscar.js?v=202612271250"></script>
-<script src="js/seguimiento.js?v=202612271250"></script>
-<script src="js/indice.js?v=202612271250"></script>
-<script src="js/calendario.js?v=202612271250"></script>
-<script src="js/inicio.js?v=202612271250"></script>
-<script src="js/cinta.js?v=202612271250"></script>
-<script src="js/mapa.js?v=202612271250"></script>
-<script src="js/glosario.js?v=202612271250"></script>
-<script src="js/demo-datos.js?v=202612271250"></script>
-<script src="js/portada.js?v=202612271250"></script>
-<script src="js/pestanas.js?v=202612271250"></script>
+<script src="js/mercado.js?v=202612291731"></script>
+<script src="js/inversiones.js?v=202612291731"></script>
+<script src="js/compras.js?v=202612291731"></script>
+<script src="js/radiografia.js?v=202612291731"></script>
+<script src="js/plan.js?v=202612291731"></script>
+<script src="js/futuro.js?v=202612291731"></script>
+<script src="js/bot.js?v=202612291731"></script>
+<script src="js/buscar.js?v=202612291731"></script>
+<script src="js/seguimiento.js?v=202612291731"></script>
+<script src="js/indice.js?v=202612291731"></script>
+<script src="js/calendario.js?v=202612291731"></script>
+<script src="js/inicio.js?v=202612291731"></script>
+<script src="js/cinta.js?v=202612291731"></script>
+<script src="js/mapa.js?v=202612291731"></script>
+<script src="js/glosario.js?v=202612291731"></script>
+<script src="js/demo-datos.js?v=202612291731"></script>
+<script src="js/portada.js?v=202612291731"></script>
+<script src="js/pestanas.js?v=202612291731"></script>
 </body>
 </html>

@@ -195,6 +195,11 @@ VERSIONES = [
     V("Modelo de IA, ~1.500, 20 posiciones", modo="ml", univ="1510", npos=20),
     V("Modelo de IA, ~1.500, 20 posiciones + dejar correr", modo="ml", univ="1510", npos=20, trail=True),
     V("Modelo de IA, ~510, 20 posiciones", modo="ml", univ="510", npos=20),
+    # Consenso: solo compra lo que piden las reglas Y el modelo de IA a la vez; vende como las reglas.
+    V("Consenso, ~1.500 + dejar correr + salud, 10 posiciones", modo="consenso", univ="1510", trail=True, reg="amplitud", npos=10),
+    V("Consenso, ~1.500 + dejar correr + salud, 20 posiciones", modo="consenso", univ="1510", trail=True, reg="amplitud", npos=20),
+    V("Consenso suave (IA > 0), ~1.500 + dejar correr + salud, 10 posiciones", modo="consenso", univ="1510", trail=True, reg="amplitud", npos=10, umbral=0.0),
+    V("Consenso suave (IA > 0), ~1.500 + dejar correr + salud, 20 posiciones", modo="consenso", univ="1510", trail=True, reg="amplitud", npos=20, umbral=0.0),
 ]
 if os.environ.get("BOT_SOLO"):
     VERSIONES = [v for v in VERSIONES if any(x in v[0] for x in os.environ["BOT_SOLO"].split("|"))]
@@ -309,7 +314,7 @@ def main():
     trozos = []                                   # resultados por aprender, en bloques numpy (ocupan poco)
     senales_dia = [[] for _ in range(N)]
     pendientes = []
-    hay_reglas = any(v[1]["modo"] == "reglas" for v in VERSIONES)
+    hay_reglas = any(v[1]["modo"] in ("reglas", "consenso") for v in VERSIONES)
     for k in range(S):
         T = TT[k]
         if not T or syms[k] == "SPY" or not hay_reglas:
@@ -350,7 +355,7 @@ def main():
     nombres = ("t0", "t1", "rs", "e", "k", "v")
     E = {n: (np.concatenate([x[i] for x in trozos]) if trozos else np.array([], dtype=np.int32)) for i, n in enumerate(nombres)}
     del trozos
-    usadas = {SALIDA_IDX[x] for _, c in VERSIONES if c["modo"] == "reglas" for x in (motor.POR_VOL if c["salidas"] == "vol" else motor.FIJAS)}
+    usadas = {SALIDA_IDX[x] for _, c in VERSIONES if c["modo"] in ("reglas", "consenso") for x in (motor.POR_VOL if c["salidas"] == "vol" else motor.FIJAS)}
     if len(E["e"]) and len(usadas) < NE:                       # solo las formas de vender que usa alguna versión
         m = np.isin(E["e"], list(usadas))
         E = {n: x[m] for n, x in E.items()}
@@ -360,7 +365,7 @@ def main():
     forma = (NR * 3, 4, NE)
     mems = {}
     for _, c in VERSIONES:
-        if c["modo"] == "reglas":
+        if c["modo"] in ("reglas", "consenso"):
             mems.setdefault((c["univ"], c["reg"]), None)
     plan = {}
     if len(E["t0"]):
@@ -377,7 +382,7 @@ def main():
 
     # 3) Modelo de IA: se entrena cada 3 meses con lo ya conocido y predice los 3 meses siguientes
     PRED = None
-    if any(v[1]["modo"] == "ml" for v in VERSIONES):
+    if any(v[1]["modo"] in ("ml", "consenso") for v in VERSIONES):
         PRED = np.full((S, N), np.nan, dtype=np.float32)
         X_all = [None] * S
         Y = np.full((S, N), np.nan, dtype=np.float32)
@@ -464,7 +469,7 @@ def main():
             npos = cf["npos"]
             if len(cart.pos) < npos:
                 cands = []
-                if cf["modo"] == "reglas":
+                if cf["modo"] in ("reglas", "consenso"):
                     mem, rg4 = mems[(cf["univ"], cf["reg"])], int(regs[cf["reg"]][t])
                     for k, ri, cx in senales_dia[t]:
                         if not grupos[cf["univ"]][k]:
@@ -478,14 +483,23 @@ def main():
                                 mejor = evaluados[ce]
                                 break
                         if mejor:
-                            cands.append((mejor[0], k, motor.IDS[ri], salidas_lista[mejor[1]]))
+                            if cf["modo"] == "consenso":     # la IA también tiene que verla bien
+                                pr = PRED[k, t]
+                                if not (pr == pr and pr > cf.get("umbral", ia.UMBRAL)):
+                                    continue
+                                cands.append((mejor[0] + float(pr) / 2, k, motor.IDS[ri], salidas_lista[mejor[1]], mejor[0]))
+                            else:
+                                cands.append((mejor[0], k, motor.IDS[ri], salidas_lista[mejor[1]]))
                 else:
                     pr = PRED[:, t]
                     ok = np.where(grupos[cf["univ"]] & LIQ[:, t] & (pr > ia.UMBRAL))[0]
                     for k in ok[np.argsort(-pr[ok])][:60]:
                         cands.append((float(pr[k]) / 2, k, "modelo_ia", None))
                 cands.sort(key=lambda x: -x[0])
-                for punt, k, regla, sid in cands:
+                for cand in cands:
+                    punt, k, regla, sid = cand[:4]
+                    if len(cand) > 4:                       # consenso: el tamaño va por la confianza de la regla
+                        punt = cand[4]
                     if k in cart.pos or k in vendidas or len(cart.pos) >= npos:
                         continue
                     if regla != "modelo_ia" and sum(1 for q in cart.pos.values() if q["regla"] == regla) >= cart.max_regla:
