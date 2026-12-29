@@ -366,3 +366,6 @@ button.cinta-it:hover{background:var(--surface-2)}
 .gp-chip:not(.on){opacity:.65}
 @media (prefers-reduced-motion:reduce){.gp-dib svg,.gp-fin{animation:none}}
 .gp-ap i{border-top:2px dotted var(--muted)}
+.gp-otra.c3{stroke:#c2410c}.gp-chip.c3 i,.gp-o.c3 i{border-color:#c2410c}
+.gp-otra.c4{stroke:var(--accent);opacity:.45}.gp-chip.c4 i,.gp-o.c4 i{border-color:var(--accent)}
+.gr-adn li,.gr-lecciones li{margin:6px 0}

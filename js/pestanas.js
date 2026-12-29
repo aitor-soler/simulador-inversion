@@ -2,9 +2,9 @@
 // En el ordenador van arriba; en el móvil, abajo las principales y el resto en «Más».
 (function(){
   "use strict";
-  var VISTAS=["presentacion","inicio","buscar","compras","bot","simulador","cartera","plan","futuro","glosario"];
+  var VISTAS=["presentacion","inicio","buscar","compras","bot","simulador","cartera","plan","futuro","granja","glosario"];
   // Secciones que van dentro de otra pestaña del menú.
-  var GRUPO={"cartera":"simulador","plan":"simulador","futuro":"simulador","mercado":"buscar"};
+  var GRUPO={"cartera":"simulador","plan":"simulador","futuro":"simulador","mercado":"buscar","granja":"bot"};
   var ABAJO=["inicio","buscar","compras","bot"];
   var $=function(id){return document.getElementById(id);};
   var anterior=null;
@@ -20,12 +20,12 @@
     VISTAS.forEach(function(n){
       $("v-"+n).hidden=(n!==v);
       [].forEach.call(document.querySelectorAll('.tabs a[href="#'+n+'"], .abajo a[href="#'+n+'"], .hoja-lista a[href="#'+n+'"]'),function(a){
-        if(n===marca||(n==="bot"&&marca==="bot-ia"&&a.closest(".abajo")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
+        if(n===marca||(n==="bot"&&(marca==="bot-ia"||v==="granja")&&a.closest(".abajo")))a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");
       });
     });
     [].forEach.call(document.querySelectorAll('.tabs a[href="#bot-ia"], .hoja-lista a[href="#bot-ia"]'),function(a){
       if(marca==="bot-ia")a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
-    var mas=$("mas-btn");if(ABAJO.indexOf(v)===-1)mas.setAttribute("aria-current","page");else mas.removeAttribute("aria-current");
+    var mas=$("mas-btn");if(ABAJO.indexOf(GRUPO[v]||v)===-1)mas.setAttribute("aria-current","page");else mas.removeAttribute("aria-current");
     var dlg=$("mas-dlg");if(dlg.open)dlg.close();
     if(anterior!==null&&anterior!==marca&&location.hash!=="#mercado")window.scrollTo(0,0);
     anterior=marca;

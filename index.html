@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f4f6f5">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/logo.svg">
-<script src="js/tema.js?v=202612292320"></script>
-<script src="js/vida.js?v=202612292320"></script>
-<script src="js/nube.js?v=202612292320"></script>
+<script src="js/tema.js?v=202612292154"></script>
+<script src="js/vida.js?v=202612292154"></script>
+<script src="js/nube.js?v=202612292154"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=202612292320">
-<link rel="stylesheet" href="css/app.css?v=202612292320">
-<link rel="stylesheet" href="css/vida.css?v=202612292320">
+<link rel="stylesheet" href="css/estilos.css?v=202612292154">
+<link rel="stylesheet" href="css/app.css?v=202612292154">
+<link rel="stylesheet" href="css/vida.css?v=202612292154">
 </head>
 <body>
 <header class="topbar">
@@ -554,7 +554,7 @@
 
 <div class="view" id="v-bot" hidden>
   <section class="panel">
-    <div class="bt-elige" role="tablist" aria-label="Qué bot ver"><a href="#bot" role="tab" id="bt-tab-reglas">Bot de reglas</a><a href="#bot-ia" role="tab" id="bt-tab-ia">Bot IA</a><a href="#bot-consenso" role="tab" id="bt-tab-consenso" hidden>Consenso</a></div>
+    <div class="bt-elige" role="tablist" aria-label="Qué bot ver"><a href="#bot" role="tab" id="bt-tab-reglas">Bot de reglas</a><a href="#bot-ia" role="tab" id="bt-tab-ia">Bot IA</a><a href="#bot-consenso" role="tab" id="bt-tab-consenso" hidden>Consenso</a><a href="#granja" role="tab">La Granja 🧬</a></div>
     <div class="cmp-head"><h2 id="bt-titulo">Tu bot de inversión ficticia</h2><button type="button" class="mini" id="bt-recargar">Actualizar</button></div>
     <p class="small muted" id="bt-intro-ia" hidden>Compite con el bot de reglas con sus propios <b>5.000 $</b> de mentira y las mismas ~1.500 empresas. En vez de reglas, usa un <b>modelo de inteligencia artificial</b> (un «gradient boosting»: cientos de árboles de decisión pequeños que se corrigen unos a otros) que ha aprendido de 10 años de historia a predecir cuánto ganará cada acción <b>más que el S&amp;P 500</b> en los 20 días de bolsa siguientes, mirando a la vez unas 26 pistas: fuerza a una semana, 1, 3, 6 y 12 meses, distancia a sus medias y máximos, RSI, volumen, lo que se mueve, su sector y cómo está el mercado entero. Cada hora puntúa todas las empresas y compra las que más espera (hasta 10, como mucho 3 del mismo sector, más dinero cuanto más confía y nada justo antes de resultados). Vende si cae 2,5 veces lo que suele moverse o, a los 20 días, si el modelo ya no la ve clara. Se vuelve a entrenar solo cada mes con los datos nuevos. En la prueba de 10 años ganaba más que el de reglas, pero con caídas mucho más fuertes.</p>
     <p class="small muted" id="bt-intro-consenso" hidden>El tercero en discordia, también con sus propios <b>5.000 $</b> de mentira. No tiene ideas propias: cada hora mira <b>qué empresas quiere comprar el bot de reglas</b> (con las reglas en las que se fía) y <b>cuáles espera el Bot IA que ganen al S&amp;P 500</b>, y solo compra las que están <b>en las dos listas</b>, empezando por las que mejor nota tienen sumando las dos. Hace menos operaciones, pero cada una tiene dos motivos. Tiene hasta 10 empresas a la vez (como mucho 3 por regla y 3 del mismo sector) y <b>vende como el bot de reglas</b>: con el límite de pérdida de la regla y dejando correr las ganancias. No aprende por su cuenta: usa lo que han aprendido los otros dos.</p>
@@ -595,6 +595,41 @@
     <div class="scroll"><table class="tabla-x tabla-bt"><thead><tr><th>Año</th><th>Bot</th><th>S&amp;P 500</th><th>Tus empresas</th><th>¿Gana al S&amp;P 500?</th></tr></thead><tbody id="pr-anios"></tbody></table></div>
     <div class="pr-rango" id="pr-rango" hidden></div>
     <div class="warn small" id="pr-ojo"></div>
+  </section>
+</div>
+
+<div class="view" id="v-granja" hidden>
+  <section class="panel">
+    <div class="bt-elige" role="tablist" aria-label="Qué bot ver"><a href="#bot" role="tab">Bot de reglas</a><a href="#bot-ia" role="tab">Bot IA</a><a href="#granja" role="tab" aria-selected="true">La Granja 🧬</a></div>
+    <h2>La Granja: 100 bots que evolucionan</h2>
+    <p class="muted">Un experimento con un <b>algoritmo genético</b>, la misma idea que la evolución de los seres vivos. Hay 100 bots y cada uno tiene su <b>ADN</b>: cuánto le importa cada señal (lo que ha subido en una semana, en un mes, en un año, si está sobre su media, si se mueve mucho…), cuántas empresas tiene y si se sale a liquidez cuando el mercado va mal. Cada semana compra las empresas del S&amp;P 500 que mejor puntúan según su ADN.</p>
+    <p class="muted">Se ponen a competir en los años de entreno. Los peores mueren, y los mejores tienen hijos que mezclan el ADN de sus padres con <b>pequeñas mutaciones</b>. Después de 40 generaciones, el campeón sale a invertir en un año que <b>nunca ha visto</b>. Al año siguiente se repite todo con los datos nuevos, como si estuviera funcionando de verdad desde 2022.</p>
+    <p class="small" id="gr-carga">Cargando el experimento…</p>
+    <div id="gr-cuerpo" hidden>
+      <div class="facts" id="gr-facts"></div>
+      <div id="gr-graf" class="bt-graf" role="img"></div>
+      <p class="small muted">Empieza con 5.000 $ de mentira, <span id="gr-fechas"></span>. Las comisiones están incluidas. La comparación con el mono sale de 300 bots que eligen 15 empresas al azar cada mes.</p>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Año a año: el campeón en el examen</h2>
+    <p class="small muted">Cada fila es un campeón distinto: lo que ganaba en sus 4 años de entreno y lo que ganó después en el año que no había visto. Le ganó al S&amp;P 500 en <b id="gr-gana"></b> años.</p>
+    <div class="scroll"><table class="tabla-x tabla-bt"><thead><tr><th>Año</th><th>En su entreno</th><th>Ese año</th><th>S&amp;P 500</th><th>¿Le gana?</th></tr></thead><tbody id="gr-anios"></tbody></table></div>
+    <h3 class="sub">Lo que aprendió cada campeón</h3>
+    <ul class="small gr-adn" id="gr-adn"></ul>
+    <h3 class="sub">Así mejora la Granja generación a generación</h3>
+    <p class="small muted">La nota es lo que gana de más sobre el S&amp;P 500 en su peor año de entreno, restando si cae mucho más que él. Fíjate en que sube sin parar: en sus años de entreno cada vez lo hace mejor.</p>
+    <div id="gr-evo" class="bt-graf" role="img" aria-label="La nota del mejor bot y del bot mediano sube generación a generación"></div>
+  </section>
+  <section class="panel">
+    <h2>Lo que nos ha enseñado</h2>
+    <ol class="gr-lecciones">
+      <li><b>Aprenderse el pasado no es aprender.</b> Los campeones ganaban un +20–40 % al año en sus años de entreno y luego, en el año siguiente, casi nunca le ganaban al S&amp;P 500. Cuanto mejor nota tenía un bot en el entreno, <i>peor</i> le solía ir después. Esto se llama <b>sobreajuste</b> (<i>overfitting</i>) y es el gran enemigo de cualquier bot o modelo de IA.</li>
+      <li><b>El mercado cambia las reglas.</b> En 2018–2021, «comprar lo que más ha subido en el año» funcionaba fatal, así que la Granja aprendió a evitarlo. En 2022–2026 fue justo lo que mejor funcionó (la época de la IA, con Nvidia y compañía). Lo que va bien en una época puede ir mal en la siguiente.</li>
+      <li><b>Cuidado con las trampas en los datos.</b> La primera versión usaba las empresas que están <i>hoy</i> en la bolsa, y los campeones sacaban <span id="gr-trampa"></span> al año en el examen. Era mentira: sin querer, la Granja sabía qué empresas iban a triunfar, porque las que se hundieron ya no están en la lista. Ahora solo puede elegir las que estaban en el S&amp;P 500 <b>esa semana</b>. Aun así faltan algunas que desaparecieron (casi todas compradas por otras), así que ni siquiera esto es perfecto.</li>
+      <li><b>Por eso tu dinero de verdad va mejor en un fondo indexado.</b> Si 100 bots evolucionando durante años no consiguen ganarle al S&amp;P 500 de forma fiable, comprar el índice cada mes es una apuesta muy razonable.</li>
+    </ol>
+    <p class="small muted">El código está en <code>bot/granja.py</code>. Datos de Yahoo Finance y composición histórica del S&amp;P 500 de <a href="https://github.com/fja05680/sp500" target="_blank" rel="noopener">fja05680/sp500</a>.</p>
   </section>
 </div>
 
@@ -646,31 +681,32 @@
 <script src="bot/web/empresas.js"></script>
 <script>(function(){var f=(window.EMPRESAS||[]).map(function(e){return e.dato||"";}).sort().pop();if(f){var p=f.split("-");document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sello-datos");if(s)s.textContent="Datos de las empresas del "+p[2]+"/"+p[1]+"/"+p[0]+" (Yahoo Finance, se actualizan solos cada día de bolsa)";});}})();</script>
 <script src="bot/web/precios.js"></script>
-<script src="js/graf.js?v=202612292320"></script>
-<script src="js/grafpro.js?v=202612292320"></script>
-<script src="js/cotiza.js?v=202612292320"></script>
-<script src="js/grafico-directo.js?v=202612292320"></script>
-<script src="js/simulador.js?v=202612292320"></script>
-<script src="js/cartera.js?v=202612292320"></script>
+<script src="js/graf.js?v=202612292154"></script>
+<script src="js/grafpro.js?v=202612292154"></script>
+<script src="js/cotiza.js?v=202612292154"></script>
+<script src="js/grafico-directo.js?v=202612292154"></script>
+<script src="js/simulador.js?v=202612292154"></script>
+<script src="js/cartera.js?v=202612292154"></script>
 <script src="bot/web/mercado.js"></script>
-<script src="js/mercado.js?v=202612292320"></script>
-<script src="js/inversiones.js?v=202612292320"></script>
-<script src="js/revolut.js?v=202612292320"></script>
-<script src="js/compras.js?v=202612292320"></script>
-<script src="js/radiografia.js?v=202612292320"></script>
-<script src="js/plan.js?v=202612292320"></script>
-<script src="js/futuro.js?v=202612292320"></script>
-<script src="js/bot.js?v=202612292320"></script>
-<script src="js/buscar.js?v=202612292320"></script>
-<script src="js/seguimiento.js?v=202612292320"></script>
-<script src="js/indice.js?v=202612292320"></script>
-<script src="js/calendario.js?v=202612292320"></script>
-<script src="js/inicio.js?v=202612292320"></script>
-<script src="js/cinta.js?v=202612292320"></script>
-<script src="js/mapa.js?v=202612292320"></script>
-<script src="js/glosario.js?v=202612292320"></script>
-<script src="js/demo-datos.js?v=202612292320"></script>
-<script src="js/portada.js?v=202612292320"></script>
-<script src="js/pestanas.js?v=202612292320"></script>
+<script src="js/mercado.js?v=202612292154"></script>
+<script src="js/inversiones.js?v=202612292154"></script>
+<script src="js/revolut.js?v=202612292154"></script>
+<script src="js/compras.js?v=202612292154"></script>
+<script src="js/radiografia.js?v=202612292154"></script>
+<script src="js/plan.js?v=202612292154"></script>
+<script src="js/futuro.js?v=202612292154"></script>
+<script src="js/granja.js?v=202612292154"></script>
+<script src="js/bot.js?v=202612292154"></script>
+<script src="js/buscar.js?v=202612292154"></script>
+<script src="js/seguimiento.js?v=202612292154"></script>
+<script src="js/indice.js?v=202612292154"></script>
+<script src="js/calendario.js?v=202612292154"></script>
+<script src="js/inicio.js?v=202612292154"></script>
+<script src="js/cinta.js?v=202612292154"></script>
+<script src="js/mapa.js?v=202612292154"></script>
+<script src="js/glosario.js?v=202612292154"></script>
+<script src="js/demo-datos.js?v=202612292154"></script>
+<script src="js/portada.js?v=202612292154"></script>
+<script src="js/pestanas.js?v=202612292154"></script>
 </body>
 </html>
