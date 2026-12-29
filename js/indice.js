@@ -80,13 +80,13 @@
   }
 
   function grafico(g,c){
-    if(c.length<2){g.innerHTML='<p class="small muted">La gráfica sale cuando haya al menos dos días de bolsa desde tu primera compra.</p>';return;}
-    GRAF.lineas(g,{filas:c,
-      series:[{k:1,clase:"g-bot",nombre:"Tu cartera",area:true},{k:2,clase:"g-spy",nombre:"Con el S&amp;P 500"},{k:3,clase:"g-base",nombre:"Has puesto",escalon:true}],
-      fecha:I.fechaEs,valor:e2,
-      pie:'<div class="bt-ejes small muted"><span>'+I.fechaEs(c[0][0])+'</span><span>'+I.fechaEs(c[c.length-1][0])+'</span></div>'});
-    var u=c[c.length-1];
-    g.setAttribute("aria-label","Tu cartera "+e0(u[1])+"; lo mismo en el S&P 500 "+e0(u[2])+"; has puesto "+e0(u[3]));
+    if(!window.GRAF||!GRAF.pro)return;
+    GRAF.pro(g,{filas:c,k:1,aportado:3,nombre:"Tu cartera",valor:e2,clave:"pulso-graf-cartera",
+      vacio:"La gráfica sale cuando haya al menos dos días de bolsa desde tu primera compra.",
+      comparar:[{k:2,nombre:"Lo mismo en el S&amp;P 500",on:true}],
+      periodos:[{id:"1s",txt:"1 s",dias:7},{id:"1m",txt:"1 m",dias:31},{id:"6m",txt:"6 m",dias:183},{id:"1a",txt:"1 a",dias:366},{id:"todo",txt:"Todo"}],
+      defecto:"todo",fecha:I.fechaEs,
+      txtPeriodo:function(p,f0){return p.id==="todo"?"Desde tu primera compra":p.id==="1s"?"Última semana":p.id==="1m"?"Último mes":p.id==="6m"?"Últimos 6 meses":"Último año";}});
   }
 
   function pintar(){

@@ -41,15 +41,20 @@
     var cab=g.querySelector(".gp-cab"),vEl=cab.querySelector(".gp-valor"),cEl=cab.querySelector(".gp-cambio"),oEl=cab.querySelector(".gp-otros"),lz=g.querySelector(".gp-lienzo");
     var filas,base,X,Y,W=640,H=210;
 
+    var A=o.aportado;
+    // Lo ganado entre dos filas, sin contar el dinero que se ha metido o sacado entre medias.
+    function gan(a,b,k){var pa=filas[a],pb=filas[b],va=pa[k],vb=pb[k];if(va==null||vb==null)return null;
+      var ap=A?(pb[A]-pa[A]):0,dif=vb-va-ap,den=va+Math.max(0,ap);return {dif:dif,pc:den>0?dif/den:0};}
     function cabecera(i,quieto){
-      var p=filas[i],v=p[K],dif=v-base,cls=dif>=0?"up":"down";
+      var p=filas[i],v=p[K],G=gan(0,i,K),dif=G.dif,cls=dif>=0?"up":"down";
       vEl.innerHTML=partir(o.valor(v));
       cEl.className="gp-cambio "+cls;
-      cEl.innerHTML=(dif>=0?"+":"−")+o.valor(Math.abs(dif))+' <span class="gp-tri">'+(dif>=0?"▲":"▼")+'</span> '+pc(v/base-1).replace(/^[+−]/,"")+
+      cEl.innerHTML=(dif>=0?"+":"−")+o.valor(Math.abs(dif))+' <span class="gp-tri">'+(dif>=0?"▲":"▼")+'</span> '+pc(G.pc).replace(/^[+−]/,"")+
         ' <span class="gp-cuando">· '+(quieto?(o.txtPeriodo?o.txtPeriodo(actual,filas[0]):actual.txt):o.fecha(p[0]))+'</span>';
       oEl.innerHTML=cmp.filter(function(s){return s.on&&p[s.k]!=null&&filas[0][s.k];}).map(function(s){
-        var r=p[s.k]/filas[0][s.k]-1;return '<span class="gp-o '+s.clase+'"><i></i>'+s.nombre+' <b class="'+(r>=0?"up":"down")+'">'+pc(r)+'</b></span>';}).join("")+
-        (quieto?"":'<span class="gp-o">'+(i>0&&filas[i-1][K]?'Ese día '+'<b class="'+(v>=filas[i-1][K]?"up":"down")+'">'+pc(v/filas[i-1][K]-1)+'</b>':'')+'</span>');
+        var r=A?gan(0,i,s.k).pc:p[s.k]/filas[0][s.k]-1;return '<span class="gp-o '+s.clase+'"><i></i>'+s.nombre+' <b class="'+(r>=0?"up":"down")+'">'+pc(r)+'</b></span>';}).join("")+
+        (quieto?"":'<span class="gp-o">'+(i>0&&filas[i-1][K]?(function(){var d=gan(i-1,i,K);return 'Ese día <b class="'+(d.dif>=0?"up":"down")+'">'+pc(d.pc)+'</b>';})():'')+'</span>')+
+        (A?'<span class="gp-o gp-ap"><i></i>Has puesto '+o.valor(p[A])+'</span>':'');
     }
 
     function pintar(){
@@ -59,22 +64,23 @@
       base=filas[0][K];
       var activos=cmp.filter(function(s){return s.on;});
       // Las de comparar empiezan donde empieza el bot: «si lo mismo hubiera estado en el S&P 500 este periodo».
-      function norm(s,p){return p[s.k]==null||!filas[0][s.k]?null:p[s.k]/filas[0][s.k]*base;}
+      function norm(s,p){if(A)return p[s.k];return p[s.k]==null||!filas[0][s.k]?null:p[s.k]/filas[0][s.k]*base;}
       var min=Infinity,max=-Infinity,imin=0,imax=0;
       filas.forEach(function(p,i){var v=p[K];if(v<min){min=v;imin=i;}if(v>max){max=v;imax=i;}});
       var lo=min,hi=max;
       activos.forEach(function(s){filas.forEach(function(p){var v=norm(s,p);if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}});});
-      lo=Math.min(lo,base);hi=Math.max(hi,base);
+      if(A)filas.forEach(function(p){lo=Math.min(lo,p[A]);hi=Math.max(hi,p[A]);});else{lo=Math.min(lo,base);hi=Math.max(hi,base);}
       var pad=(hi-lo)*0.12||base*0.01;lo-=pad;hi+=pad*1.4;
       X=function(i){return W*i/(filas.length-1);};
       Y=function(v){return H*(1-(v-lo)/(hi-lo));};
-      var sube=filas[filas.length-1][K]>=base;
+      var sube=gan(0,filas.length-1,K).dif>=0;
       g.classList.toggle("gp-baja",!sube);
       var linea=suave(filas.map(function(p,i){return [X(i),Y(p[K])];}));
       var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".32"/><stop offset=".75" stop-color="currentColor" stop-opacity=".04"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>';
       [0.2,0.4,0.6,0.8].forEach(function(f){svg+='<line class="gp-rej" x1="0" x2="'+W+'" y1="'+(H*f)+'" y2="'+(H*f)+'"/>';});
       for(var r=1;r<6;r++)svg+='<line class="gp-rej" y1="0" y2="'+H+'" x1="'+(W*r/6)+'" x2="'+(W*r/6)+'"/>';
-      svg+='<line class="gp-base" x1="0" x2="'+W+'" y1="'+Y(base).toFixed(1)+'" y2="'+Y(base).toFixed(1)+'"/>';
+      if(A)svg+='<path class="gp-base" d="'+filas.map(function(p,i){return (i?"H"+X(i).toFixed(1)+"V":"M0,")+Y(p[A]).toFixed(1);}).join("")+'"/>';
+      else svg+='<line class="gp-base" x1="0" x2="'+W+'" y1="'+Y(base).toFixed(1)+'" y2="'+Y(base).toFixed(1)+'"/>';
       activos.forEach(function(s){
         var pts=[];filas.forEach(function(p,i){var v=norm(s,p);if(v!=null)pts.push([X(i),Y(v)]);});
         svg+='<path class="gp-otra '+s.clase+'" d="'+suave(pts)+'"/>';});
@@ -87,7 +93,7 @@
       [].forEach.call(g.querySelectorAll(".gp-per button"),function(b){var a=b.getAttribute("data-p")===actual.id;b.classList.toggle("on",a);b.setAttribute("aria-selected",a);});
       [].forEach.call(g.querySelectorAll(".gp-chip"),function(b){var s=cmp[+b.getAttribute("data-c")];b.classList.toggle("on",s.on);b.setAttribute("aria-pressed",s.on);});
       cabecera(filas.length-1,true);
-      g.setAttribute("aria-label",(o.nombre||"Valor")+": "+o.valor(filas[filas.length-1][K])+", "+pc(filas[filas.length-1][K]/base-1)+" "+(o.txtPeriodo?o.txtPeriodo(actual,filas[0]):actual.txt));
+      g.setAttribute("aria-label",(o.nombre||"Valor")+": "+o.valor(filas[filas.length-1][K])+", "+pc(gan(0,filas.length-1,K).pc)+" "+(o.txtPeriodo?o.txtPeriodo(actual,filas[0]):actual.txt));
     }
 
     function mover(ev){
