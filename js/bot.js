@@ -115,16 +115,17 @@
   }
 
   function grafico(g,c,conAhora,cap){
-    var v=D?valores():null,hoy=new Date().toISOString().slice(0,10);
+    var v=D?valores():null,hoy=new Date().toISOString().slice(0,10),largo=!conAhora;
     if(conAhora&&c.length&&Object.keys(directo).length&&v.spy!==null)c.push([hoy+" (ahora)",v.bot,v.spy,v.ig]);
-    if(c.length<2){g.innerHTML='<p class="small muted">La gráfica aparece cuando el bot lleve al menos dos días repasando el cierre.</p>';return;}
-    var fin=String(c[c.length-1][0]).indexOf("ahora")>-1?"ahora":fecha(c[c.length-1][0]);
-    GRAF.lineas(g,{filas:c,base:cap,
-      series:[{k:1,clase:"g-bot",nombre:TITULO[cual()],area:true},{k:2,clase:"g-spy",nombre:"S&amp;P 500"},{k:3,clase:"g-ig",nombre:"Tus empresas"}],
-      fecha:function(f){return String(f).indexOf("ahora")>-1?"Ahora":fecha(f);},valor:usd,
-      pie:'<div class="bt-ejes small muted"><span>'+fecha(c[0][0])+'</span><span>línea de puntos: '+usd0(cap)+', el punto de partida</span><span>'+fin+'</span></div>'});
-    var u=c[c.length-1];
-    g.setAttribute("aria-label","Bot "+usd0(u[1])+", S&P 500 "+usd0(u[2])+", tus empresas "+usd0(u[3]));
+    if(!window.GRAF||!GRAF.pro){g.innerHTML="";return;}
+    GRAF.pro(g,{filas:c,k:1,nombre:TITULO[cual()],valor:usd,clave:largo?"pulso-graf-prueba":"pulso-graf-bot",
+      vacio:"La gráfica aparece cuando el bot lleve al menos dos días repasando el cierre.",
+      comparar:[{k:2,nombre:"S&amp;P 500",on:true},{k:3,nombre:"Tus empresas",clase:"ig",on:false}],
+      periodos:largo?[{id:"1a",txt:"1 a",dias:366},{id:"3a",txt:"3 a",dias:1096},{id:"5a",txt:"5 a",dias:1827},{id:"todo",txt:"Todo"}]
+        :[{id:"1s",txt:"1 s",dias:7},{id:"1m",txt:"1 m",dias:31},{id:"3m",txt:"3 m",dias:92},{id:"6m",txt:"6 m",dias:183},{id:"1a",txt:"1 a",dias:366},{id:"todo",txt:"Todo"}],
+      defecto:"todo",
+      fecha:function(f){return String(f).indexOf("ahora")>-1?"Ahora":fecha(f);},
+      txtPeriodo:function(p,f0){return p.id==="todo"?"Desde el "+fecha(f0[0]):p.id==="1s"?"Última semana":p.id==="1m"?"Último mes":"Últimos "+p.txt.replace(" m"," meses").replace(" a"," años").replace(/^1 años$/,"12 meses");}});
   }
 
   function posiciones(){
