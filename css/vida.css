@@ -455,3 +455,33 @@ button.cinta-it:hover{background:var(--surface-2)}
 .vs-res.up{background:color-mix(in srgb,var(--accent) 12%,transparent)}
 .vs-res.down{background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .vs-res b{font-size:.92rem}
+
+/* ---------- Ficha rápida (al tocar la cinta) ---------- */
+.fr-abierta .cinta-pista{animation-play-state:paused}
+.fr-cab{display:flex;align-items:center;gap:12px;min-width:0}
+.fr-cab .logo{width:40px;height:40px;border-radius:12px}
+.fr-cab>span{display:flex;flex-direction:column;min-width:0}
+.fr-cab b{font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fr-cuerpo{padding-top:10px}
+.fr .gp-cab{min-height:0}
+.fr .gp-lienzo svg{height:180px}
+.fr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:4px}
+.fr-kpis .ci-kpi b{font-size:.98rem}
+.fr-extra{margin:10px 0 0}
+.fr-tuyo{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.fr-tuyo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:.92rem}
+.fr-ico{flex:none}
+.fr-not{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:8px}
+.fr-not li{display:flex;flex-direction:column;gap:2px}
+.fr-not a{font-weight:600;line-height:1.35}
+.fr-acc{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.fr-acc .btn{width:100%;text-align:center}
+.fr-acc .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--ink)}
+.fr .gp-lienzo{margin:34px 0 30px}
+.fr .gp-cab{min-height:0}
+.fr-cuerpo:focus{outline:none}
+.fr-kpis{grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.fr-kpis .ci-kpi{padding:8px 9px}
+.fr-kpis .ci-kpi b{font-size:.9rem;white-space:nowrap}
+.fr-acc{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+.fr-acc .btn{white-space:nowrap;padding:10px 8px;font-size:.93rem}

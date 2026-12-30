@@ -31,13 +31,12 @@
     var abierta=window.CAL&&CAL.estado("us").abierta,fresco=j.t&&(Date.now()/1000-j.t)<40*60;
     var cuando=abierta&&fresco?'<span class="cinta-et vivo">En directo</span>':'<span class="cinta-et"><span class="cinta-largo">Último&nbsp;</span>cierre</span>';
     var items=l.map(function(x){
-      var q=p[x.s],c=q[0],dp=q[1],eur=/\.DE$/.test(x.s),nom=NOMBRES[x.s]||x.s;
+      var q=p[x.s],c=q[0],dp=q[1],eur=/\.(DE|MI)$/.test(x.s),nom=NOMBRES[x.s]||x.s;
       var cls=dp>0.004?"up":dp<-0.004?"down":"";
       var etiqueta=x.tipo==="tuya"?' title="La tienes en tu cartera"':x.tipo==="seg"?' title="En tu lista de seguimiento"':x.tipo==="bot"?' title="La lleva el bot"':"";
       var dentro='<b>'+esc(nom)+'</b>'+(x.tipo==="tuya"?'<i class="cinta-tuya" aria-label="tuya">●</i>':'')+
         '<span>'+num(c,c<10?3:2)+(eur?" €":" $")+'</span><span class="'+cls+'">'+(dp>0?"▲ +":dp<0?"▼ −":"")+num(Math.abs(dp),2)+' %</span>';
-      return eur||x.s==="SPY"?'<span class="cinta-it"'+etiqueta+'>'+dentro+'</span>'
-        :'<button type="button" class="cinta-it" data-abrir="'+esc(x.s)+'"'+etiqueta+'>'+dentro+'</button>';
+      return '<button type="button" class="cinta-it" data-cinta="'+esc(x.s)+'"'+etiqueta+'>'+dentro+'</button>';
     }).join("");
     // Dos copias seguidas para que la vuelta no tenga salto.
     caja.innerHTML=cuando+'<div class="cinta-ventana"><div class="cinta-pista" style="--dur:'+Math.max(30,l.length*4)+'s">'+
@@ -56,8 +55,14 @@
       pintar(r[0]);
     });
   }
+  // Al tocar un valor se abre su ficha rápida encima (sin salir de donde estás).
+  caja.addEventListener("click",function(e){
+    var b=e.target.closest("[data-cinta]");if(!b)return;
+    e.stopPropagation();
+    if(window.FICHA)FICHA.abrir(b.dataset.cinta);else if(window.BUSCAR)BUSCAR.abrir(b.dataset.cinta);
+  });
   cargar();
-  setInterval(cargar,5*60*1000);
+  setInterval(function(){cargar();if(window.FICHA)FICHA.refrescar();},5*60*1000);
   // Si cambias tu cartera o tu seguimiento, se vuelve a pintar con lo nuevo.
   window.addEventListener("storage",cargar);
   document.addEventListener("pulso:cambio",cargar);
