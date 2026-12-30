@@ -120,7 +120,8 @@
       });
       I.guardar();
       $("rv-prev").hidden=true;$("rv-prev").innerHTML="";PEND=[];
-      msg("Apuntadas "+sel.length+(sel.length===1?" operación":" operaciones")+" de Revolut."+(falta?" A "+falta+" en dólares les falta el cambio euro-dólar: ponlo editándolas.":""));
+      var t="Apuntadas "+sel.length+(sel.length===1?" operación":" operaciones")+" de Revolut."+(falta?" A "+falta+" en dólares les falta el cambio euro-dólar: ponlo editándolas.":"");
+      msg(t);if(window.CUENTAS){CUENTAS.cerrar("dlg-rv");var pm=$("p-msg");if(pm)pm.textContent=t;}
     });
   }
 

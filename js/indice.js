@@ -105,12 +105,13 @@
       '<div class="fact"><span>Has puesto (neto)</span><b>'+e2(r.neto)+'</b><span>compras menos lo que has sacado vendiendo</span></div>';
     grafico($("pi-grafico"),r.curva);
     if(r.detalle.length>1||r.detalle.some(function(d){return d.sale>0;})){
-      $("pi-tabla").innerHTML='<h3 class="sub">Empresa por empresa</h3><div class="scroll"><table class="tabla-x"><thead><tr><th>Empresa</th><th>Tu resultado</th><th>Con el S&amp;P 500</th><th>¿Le gana?</th></tr></thead><tbody>'+
-        r.detalle.map(function(d){var x=d.tuyo-d.conSpy;
-          return '<tr><td>'+esc(d.nombre)+(d.serie?'':' <span class="small muted">(sin precios diarios)</span>')+'</td><td class="num '+cls(d.tuyo)+'">'+signo(d.tuyo)+'</td><td class="num '+cls(d.conSpy)+'">'+signo(d.conSpy)+'</td><td class="num '+cls(x)+'">'+(Math.abs(x)<0.5?"igual":(x>0?"sí, ":"no, ")+signo(x))+'</td></tr>';}).join("")+
-        '</tbody></table></div>';
+      $("pi-tabla").innerHTML='<h3 class="sub">Empresa por empresa</h3><p class="small muted">Lo que has ganado con cada una frente a lo que habrías ganado con el mismo dinero en el S&amp;P 500.</p><div class="vs-lista">'+
+        r.detalle.map(function(d){var x=d.tuyo-d.conSpy,gana=x>=0.5,igual=Math.abs(x)<0.5;
+          return '<div class="vs"><span class="vs-nom"><b>'+esc(d.nombre)+'</b>'+(d.serie?'':'<span class="d">sin precios diarios</span>')+'</span>'+
+            '<span class="vs-num"><span>Tú <b class="num '+cls(d.tuyo)+'">'+signo(d.tuyo)+'</b></span><span>S&amp;P 500 <b class="num '+cls(d.conSpy)+'">'+signo(d.conSpy)+'</b></span></span>'+
+            '<span class="vs-res '+(igual?"":gana?"up":"down")+'">'+(igual?"Igual":gana?"Le ganas":"Pierdes")+(igual?"":'<b class="num">'+signo(x)+'</b>')+'</span></div>';}).join("")+'</div>';
     }
-    $("pi-nota").textContent="Precios al cierre del "+I.fechaEs(r.fecha)+" (Yahoo Finance, con dividendos), pasados a euros con el cambio de cada día. Por eso puede no coincidir al céntimo con «Lo que tienes», que usa el precio que pones tú o el de ahora."+
+    $("pi-nota").textContent="Precios al cierre del "+I.fechaEs(r.fecha)+" (Yahoo Finance, con dividendos), pasados a euros con el cambio de cada día. Por eso puede no coincidir al céntimo con «Tus inversiones», que usa el precio que pones tú o el de ahora."+
       (r.sinSerie?" Las empresas que no están en la lista de la web se valoran al precio de tu última operación.":"")+
       " Unas semanas o meses dicen poco: lo que cuenta es cómo va a varios años.";
   }

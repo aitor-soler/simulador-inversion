@@ -129,24 +129,32 @@
     var k=I.clave(o),pk=I.precios[k];
     if(!pk||(pk.moneda||"EUR")!==o.moneda||pk.fecha<o.fecha){I.precios[k]={precio:o.precio,moneda:o.moneda,fecha:o.fecha,auto:false};I.guardar();}
     msg(ok?(era?"Cambios guardados.":"Operación guardada."):"Apuntada, pero el navegador no deja guardarla. Descarga una copia antes de cerrar.");
-    reiniciarForm();$("m-acciones").focus();
+    reiniciarForm();cerrar("dlg-op");pmsg(document.getElementById("m-msg").textContent);
   });
-  $("m-cancelar").addEventListener("click",function(){reiniciarForm();msg("Edición cancelada.");});
+  $("m-cancelar").addEventListener("click",function(){reiniciarForm();msg("");cerrar("dlg-op");});
   function msg(t){$("m-msg").textContent=t;}
 
   // ---------- Lista de operaciones ----------
   function pintarOps(){
     var lista=I.ops.slice().sort(function(a,b){return a.fecha<b.fecha?1:(a.fecha>b.fecha?-1:0);});
     $("m-vacio").hidden=lista.length>0;$("m-lista").hidden=!lista.length;
+    var MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"],mesAnt="";
     $("m-tabla").innerHTML=lista.map(function(o){
-      var sin=!(o.acciones>0);
-      return '<tr><td>'+I.fechaEs(o.fecha)+'</td><td>'+I.esc(I.nombre(o))+(o.nota?'<span class="d">'+I.esc(o.nota)+'</span>':'')+
-        (sin?'<span class="d aviso-txt">Sin acciones ni precio: no cuenta</span>':'')+'</td>'+
-        '<td><span class="pill '+(o.tipo==="venta"?"venta":"compra")+'">'+(o.tipo==="venta"?"Venta":"Compra")+'</span></td>'+
-        '<td class="num">'+(sin?"—":I.num(o.acciones,6))+'</td><td class="num">'+(sin?"—":I.mon(o.precio,I.moneda(o)))+'</td>'+
-        '<td class="num">'+I.mon(o.importe,I.moneda(o))+(I.moneda(o)==="USD"?'<span class="d">'+(o.cambio>0?"= "+I.eur.format(o.importe*o.cambio):"falta el cambio")+'</span>':"")+'</td><td class="num">'+I.mon(o.comision,I.moneda(o))+'</td>'+
-        '<td class="botones"><button type="button" class="mini" data-edit="'+o.id+'">Editar</button>'+
-        '<button type="button" class="del" data-del="'+o.id+'">Borrar</button></td></tr>';
+      var sin=!(o.acciones>0),m=o.fecha.slice(0,7),cab="";
+      if(m!==mesAnt){mesAnt=m;cab='<h3 class="mov-mes">'+MESES[+m.slice(5)-1].replace(/^./,function(c){return c.toUpperCase();})+' '+m.slice(0,4)+'</h3>';}
+      var d=S.porId(o.emp),v=o.tipo==="venta",usd=I.moneda(o)==="USD";
+      return cab+'<details class="mov"><summary>'+
+        '<span class="mov-ico '+(v?"venta":"compra")+'" aria-hidden="true">'+(v?"↑":"↓")+'</span>'+
+        '<span class="mov-txt"><b>'+I.esc(I.nombre(o))+'</b><span class="d">'+(v?"Venta":"Compra")+' · '+I.fechaEs(o.fecha)+(sin?'':' · '+I.num(o.acciones,4)+' acc.')+'</span>'+
+          (sin?'<span class="d aviso-txt">Sin acciones ni precio: no cuenta</span>':'')+'</span>'+
+        '<span class="mov-imp num '+(v?"up":"")+'">'+(v?"+":"−")+I.mon(o.importe,I.moneda(o))+(usd&&o.cambio>0?'<span class="d">'+I.eur.format(o.importe*o.cambio)+'</span>':usd?'<span class="d aviso-txt">falta el cambio</span>':'')+'</span></summary>'+
+        '<div class="mov-det small"><dl>'+
+          '<div><dt>Acciones</dt><dd class="num">'+(sin?"—":I.num(o.acciones,6))+'</dd></div>'+
+          '<div><dt>Precio</dt><dd class="num">'+(sin?"—":I.mon(o.precio,I.moneda(o)))+'</dd></div>'+
+          '<div><dt>Comisión</dt><dd class="num">'+I.mon(o.comision,I.moneda(o))+'</dd></div>'+
+          (usd?'<div><dt>Cambio</dt><dd class="num">'+(o.cambio>0?"1 $ = "+I.num(o.cambio,4)+" €":"—")+'</dd></div>':'')+
+          (o.nota?'<div class="ancho"><dt>Nota</dt><dd>'+I.esc(o.nota)+'</dd></div>':'')+'</dl>'+
+        '<div class="acciones"><button type="button" class="mini" data-edit="'+o.id+'">Editar</button><button type="button" class="del" data-del="'+o.id+'">Borrar</button></div></div></details>';
     }).join("");
     var r=I.calcular();
     var viejas=I.ops.filter(function(o){return !o.moneda;}).length;
@@ -194,7 +202,7 @@
       $("m-guardar").textContent="Guardar cambios";$("m-cancelar").hidden=false;
       $("t-form").textContent="Editar la operación del "+I.fechaEs(o.fecha);
       actualizarVenderTodo();
-      $("t-form").scrollIntoView({behavior:"smooth",block:"start"});$("m-acciones").focus({preventScroll:true});
+      abrir("dlg-op");$("m-acciones").focus({preventScroll:true});
     }
   });
 
@@ -207,21 +215,26 @@
     var cx=I.cambioHoy(),hayUsd=pos.some(function(p){return p.moneda==="USD";});
     $("p-cambio").textContent=hayUsd?(cx?"Lo que está en dólares se pasa a euros con el cambio de hoy del BCE: 1 $ = "+I.num(cx,4)+" € ("+I.fechaEs(I.ajustes.cambio.fecha)+").":"Falta el cambio de hoy para pasar los dólares a euros; mientras tanto cuenta lo que te costó."):"";
     var gl=valor-coste,realiz=r.ventas.reduce(function(a,v){return a+v.ganancia;},0);
+    function kpi(t,v,sub,c){return '<div class="ci-kpi"><span>'+t+'</span><b class="'+(c||"")+'">'+v+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>';}
     $("p-resumen").innerHTML=pos.length?
-      '<div class="fact"><span>Vale ahora</span><b>'+I.eur.format(valor)+'</b>'+(conPrecio?'':'<span>Alguna sin precio actual: cuenta lo que costó</span>')+'</div>'+
-      '<div class="fact"><span>Te costó</span><b>'+I.eur.format(coste)+'</b><span>con comisiones</span></div>'+
-      '<div class="fact"><span>Ganas o pierdes si vendieras hoy</span><b class="'+(gl>=0?"up":"down")+'">'+(gl>=0?"+":"")+I.eur.format(gl)+'</b><span>'+(coste>0?I.pct(gl/coste*100):"")+', antes de impuestos</span></div>'+
-      '<div class="fact"><span>Ya ganado o perdido en ventas</span><b class="'+(realiz>=0?"up":"down")+'">'+(realiz>=0?"+":"")+I.eur.format(realiz)+'</b><span>todas las ventas</span></div>':"";
-    $("p-tabla").innerHTML=pos.map(function(p){
-      var v=I.valorPos(p),g=v-p.coste,peso=valor>0?v/valor*100:0;
-      var d=S.porId(p.emp);
-      return '<tr><td><span class="nom-logo">'+LOGO(d?d.sym.split(":").pop():p.nombre)+'<span><b>'+I.esc(p.nombre)+'</b><span class="d">'+I.num(peso,1)+' % de tu cartera</span></span></span></td>'+
-        '<td class="num">'+I.num(p.acciones,6)+'</td><td class="num">'+I.mon(p.precioMedio,p.moneda)+(p.moneda==="USD"?'<span class="d">'+I.eur.format(p.costeMedio)+' con comisión</span>':"")+'</td>'+
-        '<td><span class="precio-mon"><input type="number" class="precio-in" min="0" step="0.01" inputmode="decimal" data-k="'+I.esc(p.clave)+'" data-m="'+p.moneda+'" value="'+(p.precio!==null?p.precio:"")+'" aria-label="Precio actual de '+I.esc(p.nombre)+' en '+(p.moneda==="USD"?"dólares":"euros")+'"> '+(p.moneda==="USD"?"$":"€")+'</span>'+
-        '<span class="d">'+(p.fechaPrecio?(p.auto?"automático, ":"")+I.fechaEs(p.fechaPrecio):"sin precio")+'</span></td>'+
-        '<td class="num">'+I.eur.format(v)+'</td>'+
-        '<td class="num '+(g>=0?"up":"down")+'">'+(g>=0?"+":"")+I.eur.format(g)+'<span class="d">'+(p.coste>0?I.pct(g/p.coste*100):"")+'</span></td>'+
-        '<td>'+(d?'<a class="mini" href="https://www.tradingview.com/symbols/'+d.sym.replace(":","-")+'/" target="_blank" rel="noopener">Ver precio</a>':'')+'</td></tr>';
+      kpi("Coste",I.eur.format(coste),conPrecio?"lo que tienes, con comisiones":"alguna sin precio actual")+
+      kpi("Si vendes hoy",(gl>=0?"+":"")+I.eur.format(gl),coste>0?I.pct(gl/coste*100)+", antes de impuestos":"",gl>=0?"up":"down")+
+      (r.ventas.length?kpi("En ventas",(realiz>=0?"+":"")+I.eur.format(realiz),r.ventas.length+(r.ventas.length===1?" venta":" ventas"),realiz>=0?"up":"down"):""):"";
+    var orden=pos.slice().sort(function(a,b){return I.valorPos(b)-I.valorPos(a);});
+    $("p-tabla").innerHTML=orden.map(function(p){
+      var v=I.valorPos(p),g=v-p.coste,peso=valor>0?v/valor*100:0,d=S.porId(p.emp),c=g>=0?"up":"down";
+      return '<details class="pos"><summary>'+
+        '<span class="pos-logo">'+LOGO(d?d.sym.split(":").pop():p.nombre)+'</span>'+
+        '<span class="pos-txt"><b>'+I.esc(p.nombre)+'</b><span class="d">'+I.num(p.acciones,4)+' acc. · '+I.num(peso,1)+' %</span></span>'+
+        '<span class="pos-val"><b class="num">'+I.eur.format(v)+'</b><span class="num '+c+'">'+(g>=0?"+":"")+I.eur.format(g)+' · '+(p.coste>0?I.pct(g/p.coste*100):"")+'</span></span>'+
+        '<i class="pos-bar" style="--w:'+Math.max(2,peso).toFixed(1)+'%" aria-hidden="true"></i></summary>'+
+        '<div class="pos-det small"><dl>'+
+          '<div><dt>Coste medio</dt><dd class="num">'+I.mon(p.precioMedio,p.moneda)+(p.moneda==="USD"?' <span class="muted">('+I.eur.format(p.costeMedio)+' con comisión)</span>':'')+'</dd></div>'+
+          '<div><dt>Te costó</dt><dd class="num">'+I.eur.format(p.coste)+'</dd></div>'+
+          '<div><dt><label for="pi-'+I.esc(p.clave)+'">Precio actual</label></dt><dd><span class="precio-mon"><input type="number" class="precio-in" id="pi-'+I.esc(p.clave)+'" min="0" step="0.01" inputmode="decimal" data-k="'+I.esc(p.clave)+'" data-m="'+p.moneda+'" value="'+(p.precio!==null?p.precio:"")+'"> '+(p.moneda==="USD"?"$":"€")+'</span>'+
+            '<span class="d muted">'+(p.fechaPrecio?(p.auto?"automático, ":"a mano, ")+I.fechaEs(p.fechaPrecio):"sin precio: cuenta lo que costó")+'</span></dd></div></dl>'+
+        '<div class="acciones">'+(d?(d.tipo==="etf"?'<a class="mini" href="#simulador" data-etf="'+I.esc(d.id)+'">Ver en el simulador</a>':'<a class="mini" href="#buscar" data-ficha="'+I.esc(d.sym.split(":").pop())+'">Ver ficha</a>'):'')+
+          '<button type="button" class="mini" data-nueva="'+I.esc(p.emp)+'" data-tipo="compra">Comprar más</button><button type="button" class="mini" data-nueva="'+I.esc(p.emp)+'" data-tipo="venta">Vender</button></div></div></details>';
     }).join("");
   }
   $("p-tabla").addEventListener("change",function(e){
@@ -370,6 +383,36 @@
     var fuera=I.calcular().posiciones.filter(function(p){return S.porId(p.emp)&&S.porId(p.emp).sinHistoria;}).map(function(p){return S.porId(p.emp).name;});
     window.CARTERA.poner(nuevas,fuera.length?"No se ha incluido "+fuera.join(" ni ")+": acaba de salir a bolsa y no tiene historia con la que calcular la mezcla.":"");location.hash="#cartera";
   });
+
+  // ---------- Ventanas (apuntar / Revolut) y pestañas ----------
+  function abrir(id){var d=$(id);if(d&&!d.open){if(d.showModal)d.showModal();else d.setAttribute("open","");}}
+  function cerrar(id){var d=$(id);if(d&&d.open){if(d.close)d.close();else d.removeAttribute("open");}}
+  [].forEach.call(document.querySelectorAll(".ci-dlg"),function(d){
+    d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-cerrar]")){cerrar(d.id);if(d.id==="dlg-op"&&editando){reiniciarForm();msg("");}}});
+    d.addEventListener("cancel",function(){if(d.id==="dlg-op"&&editando){reiniciarForm();msg("");}});
+  });
+  $("ci-nueva").addEventListener("click",function(){if(editando)reiniciarForm();msg("");abrir("dlg-op");});
+  $("ci-revolut").addEventListener("click",function(){abrir("dlg-rv");});
+  $("p-tabla").addEventListener("click",function(e){
+    var b=e.target.closest("[data-nueva]");
+    if(b){reiniciarForm();msg("");$("m-tipo").value=b.dataset.tipo;$("m-emp").value=S.porId(b.dataset.nueva)?b.dataset.nueva:"otra";
+      var d=S.porId(b.dataset.nueva);if(d&&d.moneda){$("m-moneda").value=d.moneda;monedaForm();}
+      $("m-otra-box").hidden=$("m-emp").value!=="otra";actualizarVenderTodo();abrir("dlg-op");return;}
+    var x=e.target.closest("[data-etf]");
+    if(x){e.preventDefault();location.hash="#simulador";setTimeout(function(){var c=document.querySelector('#chips button[data-id="'+x.dataset.etf+'"]');if(c)c.click();window.scrollTo(0,0);},60);return;}
+    var f=e.target.closest("[data-ficha]");
+    if(f){e.preventDefault();location.hash="#buscar";if(window.BUSCAR)BUSCAR.abrir(f.dataset.ficha);}
+  });
+  var TABS=[].slice.call(document.querySelectorAll(".ci-tabs [role=tab]"));
+  function pestana(id){
+    TABS.forEach(function(t){var on=t.dataset.p===id;t.setAttribute("aria-selected",on);$(t.dataset.p).hidden=!on;});
+    try{localStorage.setItem("pulso-ci-tab",id);}catch(e){}
+    window.dispatchEvent(new Event("resize"));
+  }
+  TABS.forEach(function(t){t.addEventListener("click",function(){pestana(t.dataset.p);});});
+  var tg=null;try{tg=localStorage.getItem("pulso-ci-tab");}catch(e){}
+  pestana(TABS.some(function(t){return t.dataset.p===tg;})?tg:"p-ops");
+  window.CUENTAS={abrir:abrir,cerrar:cerrar};
 
   function pintar(){pintarOps();pintarPosiciones();actualizarVenderTodo();}
   I.alCambiar(pintar);

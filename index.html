@@ -7,15 +7,15 @@
 <meta name="theme-color" content="#f4f6f5">
 <link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/logo.svg">
-<script src="js/tema.js?v=202612292154"></script>
-<script src="js/vida.js?v=202612292154"></script>
-<script src="js/nube.js?v=202612292154"></script>
+<script src="js/tema.js?v=202612302132"></script>
+<script src="js/vida.js?v=202612302132"></script>
+<script src="js/nube.js?v=202612302132"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=202612292154">
-<link rel="stylesheet" href="css/app.css?v=202612292154">
-<link rel="stylesheet" href="css/vida.css?v=202612292154">
+<link rel="stylesheet" href="css/estilos.css?v=202612302132">
+<link rel="stylesheet" href="css/app.css?v=202612302132">
+<link rel="stylesheet" href="css/vida.css?v=202612302132">
 </head>
 <body>
 <header class="topbar">
@@ -413,30 +413,54 @@
 </div>
 
 <div class="view" id="v-compras" hidden>
-  <section class="panel">
-    <div class="cmp-head"><h2>Lo que tienes</h2><button type="button" class="btn sec" id="p-auto">Actualizar precios</button></div>
+  <section class="panel ci-hero">
+    <div class="cmp-head"><h2>Tu cartera</h2><button type="button" class="ci-ico" id="p-auto" aria-label="Actualizar precios" title="Actualizar precios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button></div>
     <div id="pi-grafico" class="bt-graf" role="img"></div>
-    <div class="facts" id="p-resumen"></div>
-    <p class="muted" id="p-vacio">Cuando apuntes tu primera compra, aquí verás cuántas acciones tienes, lo que te costaron y cuánto valen ahora.</p>
-    <div id="p-lista" hidden>
-      <div class="scroll">
-        <table class="izq tabla-pos">
-          <thead><tr><th>Empresa</th><th>Acciones</th><th>Coste medio</th><th>Precio actual</th><th>Vale</th><th>Ganas o pierdes</th><th></th></tr></thead>
-          <tbody id="p-tabla"></tbody>
-        </table>
-      </div>
-      <p class="small muted" id="p-cambio"></p>
-      <p class="small muted">Escribe el precio actual de cada acción en la misma moneda en que la compraste (lo ves en la app de tu bróker) o pulsa Actualizar precios. Lo que vale y lo que ganas se ve siempre en euros. Se usa el método FIFO: al vender, salen primero las acciones que compraste antes, como pide Hacienda.</p>
-    </div>
+    <div class="ci-kpis" id="p-resumen"></div>
     <p class="small" id="p-msg" aria-live="polite"></p>
+    <div class="ci-acc">
+      <button type="button" class="ci-big" id="ci-nueva"><span aria-hidden="true">＋</span>Apuntar</button>
+      <button type="button" class="ci-big sec" id="ci-revolut"><span aria-hidden="true">⇪</span>Desde Revolut</button>
+    </div>
   </section>
 
-  <section class="panel" id="p-rx" aria-labelledby="rx-t">
+  <section class="panel">
+    <h2>Tus inversiones</h2>
+    <p class="muted" id="p-vacio">Cuando apuntes tu primera compra (o importes tu extracto de Revolut), aquí verás cada inversión con lo que vale y lo que ganas.</p>
+    <div id="p-lista" hidden>
+      <div id="p-tabla" class="pos-lista"></div>
+      <p class="small muted" id="p-cambio"></p>
+      <details class="small muted ci-info"><summary>Cómo se calcula</summary><p>Toca una inversión para ver su coste medio y cambiar el precio actual (en la moneda en que la compraste, como te lo enseña el bróker), o pulsa ↻ arriba para actualizarlos solos. Lo que vale y lo que ganas se ve siempre en euros. Se usa el método FIFO: al vender, salen primero las acciones que compraste antes, como pide Hacienda.</p></details>
+    </div>
+  </section>
+
+  <div class="ci-tabs" role="tablist" aria-label="Más sobre tu cartera">
+    <button type="button" role="tab" data-p="p-ops" aria-selected="true">Movimientos</button>
+    <button type="button" role="tab" data-p="p-rx">Radiografía</button>
+    <button type="button" role="tab" data-p="p-indice">vs. S&amp;P 500</button>
+  </div>
+
+  <section class="panel ci-pan" id="p-ops">
+    <h2 class="oculto-v">Movimientos</h2>
+    <div id="m-avisos" class="filas"></div>
+    <p class="muted" id="m-vacio">Todavía no has apuntado ninguna operación.</p>
+    <div id="m-lista" hidden>
+      <div id="m-tabla" class="mov-lista"></div>
+    </div>
+    <div class="acciones">
+      <button type="button" class="btn sec" id="m-csv">Exportar CSV</button>
+      <label class="btn sec" for="m-import">Importar CSV</label><input type="file" id="m-import" accept=".csv,text/csv" class="oculto">
+      <button type="button" class="btn sec" id="m-a-cartera">Probar mis posiciones como mezcla</button>
+    </div>
+    <p class="small muted">Para tener las mismas operaciones<p class="small muted">Para tener las mismas operaciones en el móvil y en el ordenador, exporta el CSV en uno e impórtalo en el otro: las repetidas se saltan.</p>
+  </section>
+
+  <section class="panel ci-pan" id="p-rx" aria-labelledby="rx-t" hidden>
     <h2 id="rx-t">Radiografía de tu cartera</h2>
     <div id="rx-cuerpo"><div class="esq" aria-hidden="true"><i></i><i></i><i></i></div></div>
   </section>
 
-  <section class="panel" id="p-indice">
+  <section class="panel ci-pan" id="p-indice" hidden>
     <h2>Tu cartera contra el S&amp;P 500</h2>
     <p class="small muted">¿Te compensa elegir empresas? Aquí se compara lo que tienes con lo que tendrías si cada vez que compraste o vendiste hubieras metido o sacado <b>el mismo dinero, el mismo día, en el S&amp;P 500</b> (el fondo SPY), con las mismas comisiones.</p>
     <div class="facts" id="pi-facts"></div>
@@ -445,19 +469,8 @@
     <p class="small muted" id="pi-nota"></p>
   </section>
 
-  <section class="panel" id="p-revolut">
-    <h2>Importar desde Revolut</h2>
-    <p class="small muted">Sube el extracto de tu cuenta de inversión de Revolut y se apuntan solas todas tus compras y ventas. El archivo <b>se lee en tu navegador</b>: no se sube a ningún sitio.</p>
-    <div class="acciones"><label class="btn" for="rv-file">Elegir extracto de Revolut (CSV)</label><input type="file" id="rv-file" accept=".csv,text/csv,.pdf" class="oculto"></div>
-    <p class="small" id="rv-msg" aria-live="polite"></p>
-    <div id="rv-prev" hidden></div>
-    <details class="small"><summary>¿Cómo saco el extracto en Revolut?</summary>
-      <ol><li>En la app, entra en <b>Invertir</b>.</li><li>Pulsa en <b>…</b> (Más) → <b>Documentos</b> o <b>Extractos</b>.</li><li>Elige el extracto de la <b>cuenta de inversión</b> («Account statement» o «Estado de cuenta»), el periodo que quieras y el formato <b>Excel/CSV</b>, no PDF.</li><li>Guárdalo y súbelo aquí. Si alguna operación ya la tenías apuntada, se salta.</li></ol>
-      <p>Si Revolut cambia el formato y algo no se lee bien, revisa la lista antes de pulsar «Apuntar».</p></details>
-  </section>
-
-  <section class="panel">
-    <h2 id="t-form">Apuntar una operación</h2>
+  <dialog class="ci-dlg" id="dlg-op" aria-labelledby="t-form">
+    <div class="ci-dlg-cab"><h2 id="t-form">Apuntar una operación</h2><button type="button" class="ci-x" data-cerrar aria-label="Cerrar">×</button></div>
     <form id="m-form" class="form" novalidate>
       <div class="campo"><label for="m-fecha">Fecha</label><input type="date" id="m-fecha" required><span class="err" id="m-fecha-err"></span></div>
       <div class="campo"><label for="m-tipo">Tipo</label><select id="m-tipo"><option value="compra">Compra</option><option value="venta">Venta</option></select></div>
@@ -478,28 +491,18 @@
     </form>
     <p class="small muted">Rellena dos de estos tres: acciones, precio o importe. El tercero se calcula solo. Ponlos en la moneda en que te los enseña tu bróker (en Revolut, las acciones de EE. UU. salen en dólares). Para Hacienda la web lo pasa a euros con el cambio oficial del BCE de ese día, que se rellena solo; si tu bróker te dice el cambio exacto que aplicó, puedes poner ese.</p>
     <p class="small" id="m-msg" aria-live="polite"></p>
-  </section>
+  </dialog>
 
-  <section class="panel">
-    <h2>Mis operaciones</h2>
-    <div id="m-avisos" class="filas"></div>
-    <p class="muted" id="m-vacio">Todavía no has apuntado ninguna operación.</p>
-    <div id="m-lista" hidden>
-      <div class="scroll">
-        <table class="izq tabla-ops">
-          <thead><tr><th>Fecha</th><th>Empresa</th><th>Tipo</th><th>Acciones</th><th>Precio</th><th>Importe</th><th>Comisión</th><th></th></tr></thead>
-          <tbody id="m-tabla"></tbody>
-        </table>
-      </div>
-    </div>
-    <div class="acciones">
-      <button type="button" class="btn sec" id="m-csv">Exportar CSV</button>
-      <label class="btn sec" for="m-import">Importar CSV</label><input type="file" id="m-import" accept=".csv,text/csv" class="oculto">
-      <button type="button" class="btn sec" id="m-a-cartera">Probar mis posiciones como mezcla</button>
-    </div>
-    <p class="small muted">Para tener las mismas operaciones en el móvil y en el ordenador, exporta el CSV en uno e impórtalo en el otro: las repetidas se saltan.</p>
-  </section>
-
+  <dialog class="ci-dlg" id="dlg-rv" aria-labelledby="t-rv">
+    <div class="ci-dlg-cab"><h2 id="t-rv">Importar desde Revolut</h2><button type="button" class="ci-x" data-cerrar aria-label="Cerrar">×</button></div>
+    <p class="small muted">Sube el extracto de tu cuenta de inversión de Revolut y se apuntan solas todas tus compras y ventas. El archivo <b>se lee en tu navegador</b>: no se sube a ningún sitio.</p>
+    <div class="acciones"><label class="btn" for="rv-file">Elegir extracto de Revolut (CSV)</label><input type="file" id="rv-file" accept=".csv,text/csv,.pdf" class="oculto"></div>
+    <p class="small" id="rv-msg" aria-live="polite"></p>
+    <div id="rv-prev" hidden></div>
+    <details class="small"><summary>¿Cómo saco el extracto en Revolut?</summary>
+      <ol><li>En la app, entra en <b>Invertir</b>.</li><li>Pulsa en <b>…</b> (Más) → <b>Documentos</b> o <b>Extractos</b>.</li><li>Elige el extracto de la <b>cuenta de inversión</b> («Account statement» o «Estado de cuenta»), el periodo que quieras y el formato <b>Excel/CSV</b>, no PDF.</li><li>Guárdalo y súbelo aquí. Si alguna operación ya la tenías apuntada, se salta.</li></ol>
+      <p>Si Revolut cambia el formato y algo no se lee bien, revisa la lista antes de pulsar «Apuntar».</p></details>
+  </dialog>
 </div>
 
 <div class="view" id="v-futuro" hidden>
@@ -681,32 +684,32 @@
 <script src="bot/web/empresas.js"></script>
 <script>(function(){var f=(window.EMPRESAS||[]).map(function(e){return e.dato||"";}).sort().pop();if(f){var p=f.split("-");document.addEventListener("DOMContentLoaded",function(){var s=document.getElementById("sello-datos");if(s)s.textContent="Datos de las empresas del "+p[2]+"/"+p[1]+"/"+p[0]+" (Yahoo Finance, se actualizan solos cada día de bolsa)";});}})();</script>
 <script src="bot/web/precios.js"></script>
-<script src="js/graf.js?v=202612292154"></script>
-<script src="js/grafpro.js?v=202612292154"></script>
-<script src="js/cotiza.js?v=202612292154"></script>
-<script src="js/grafico-directo.js?v=202612292154"></script>
-<script src="js/simulador.js?v=202612292154"></script>
-<script src="js/cartera.js?v=202612292154"></script>
+<script src="js/graf.js?v=202612302132"></script>
+<script src="js/grafpro.js?v=202612302132"></script>
+<script src="js/cotiza.js?v=202612302132"></script>
+<script src="js/grafico-directo.js?v=202612302132"></script>
+<script src="js/simulador.js?v=202612302132"></script>
+<script src="js/cartera.js?v=202612302132"></script>
 <script src="bot/web/mercado.js"></script>
-<script src="js/mercado.js?v=202612292154"></script>
-<script src="js/inversiones.js?v=202612292154"></script>
-<script src="js/revolut.js?v=202612292154"></script>
-<script src="js/compras.js?v=202612292154"></script>
-<script src="js/radiografia.js?v=202612292154"></script>
-<script src="js/plan.js?v=202612292154"></script>
-<script src="js/futuro.js?v=202612292154"></script>
-<script src="js/granja.js?v=202612292154"></script>
-<script src="js/bot.js?v=202612292154"></script>
-<script src="js/buscar.js?v=202612292154"></script>
-<script src="js/seguimiento.js?v=202612292154"></script>
-<script src="js/indice.js?v=202612292154"></script>
-<script src="js/calendario.js?v=202612292154"></script>
-<script src="js/inicio.js?v=202612292154"></script>
-<script src="js/cinta.js?v=202612292154"></script>
-<script src="js/mapa.js?v=202612292154"></script>
-<script src="js/glosario.js?v=202612292154"></script>
-<script src="js/demo-datos.js?v=202612292154"></script>
-<script src="js/portada.js?v=202612292154"></script>
-<script src="js/pestanas.js?v=202612292154"></script>
+<script src="js/mercado.js?v=202612302132"></script>
+<script src="js/inversiones.js?v=202612302132"></script>
+<script src="js/revolut.js?v=202612302132"></script>
+<script src="js/compras.js?v=202612302132"></script>
+<script src="js/radiografia.js?v=202612302132"></script>
+<script src="js/plan.js?v=202612302132"></script>
+<script src="js/futuro.js?v=202612302132"></script>
+<script src="js/granja.js?v=202612302132"></script>
+<script src="js/bot.js?v=202612302132"></script>
+<script src="js/buscar.js?v=202612302132"></script>
+<script src="js/seguimiento.js?v=202612302132"></script>
+<script src="js/indice.js?v=202612302132"></script>
+<script src="js/calendario.js?v=202612302132"></script>
+<script src="js/inicio.js?v=202612302132"></script>
+<script src="js/cinta.js?v=202612302132"></script>
+<script src="js/mapa.js?v=202612302132"></script>
+<script src="js/glosario.js?v=202612302132"></script>
+<script src="js/demo-datos.js?v=202612302132"></script>
+<script src="js/portada.js?v=202612302132"></script>
+<script src="js/pestanas.js?v=202612302132"></script>
 </body>
 </html>
