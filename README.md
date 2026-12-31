@@ -4,7 +4,7 @@
 
 Pulso es una web para aprender a invertir sin miedo: simulas antes de poner dinero, apuntas lo que compras y lo comparas con el S&P 500, y observas cómo dos bots (uno de reglas y otro con inteligencia artificial) invierten solos, con dinero de mentira y precios reales, entre unas 1.500 empresas de EE. UU.
 
-🔗 **Web:** https://aitor-soler.github.io/simulador-inversion/ (pulsa «Probar la demo» para verla con una cartera de ejemplo)
+🔗 **Web:** https://inversiones.aitorsoler.com/ (pulsa «Probar la demo» para verla con una cartera de ejemplo)
 
 ![Portada de Pulso](docs/capturas/portada.png)
 

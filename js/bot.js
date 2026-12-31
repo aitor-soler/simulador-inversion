@@ -45,7 +45,7 @@
     .catch(function(){
       D=null;cabecera();
       if(esIA()){e.innerHTML="El "+(cual()==="ia"?"Bot IA":"bot del Consenso")+" empieza a operar en la próxima vuelta con la bolsa abierta. Vuelve en un rato.";return;}
-      e.innerHTML=location.protocol==="file:"?"El bot solo se puede ver en la web publicada (aitor-soler.github.io/simulador-inversion), no abriendo el archivo en el PC.":"No se han podido cargar los datos del bot. Prueba con Actualizar.";
+      e.innerHTML=location.protocol==="file:"?"El bot solo se puede ver en la web publicada (inversiones.aitorsoler.com), no abriendo el archivo en el PC.":"No se han podido cargar los datos del bot. Prueba con Actualizar.";
     });
   }
 
